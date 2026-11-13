@@ -1,0 +1,24 @@
+{
+  "eval_id": "E13_phase6_intelligence_eval",
+  "timestamp": "2026-11-12T18:26:41.081177+00:00",
+  "duration_ms": 12455.2,
+  "all_invariants_passed": true,
+  "metrics": {
+    "strategy_empty_abstention": true,
+    "strategy_grounded_pathways_count": 4,
+    "strategy_top_alignment_score": 0.0,
+    "evidence_nodes_count": 55,
+    "evidence_conflicts_detected": 2,
+    "conflict_resolution_preserved": true,
+    "optimizer_recommended_skills": 3,
+    "optimizer_projected_gain": 0.0,
+    "passport_hmac_valid_unmodified": true,
+    "passport_hmac_rejects_tampering": true,
+    "copilot_opt_out_respected": true,
+    "copilot_rejected_action_no_mutation": true,
+    "outcome_learning_k30_enforced": true,
+    "webhook_hmac_accepts_fresh": true,
+    "webhook_hmac_rejects_replay": true
+  },
+  "notes": "Evaluated against live PostgreSQL + RLS + FastAPI ASGI pipeline without mock fallbacks."
+}

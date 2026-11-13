@@ -1,0 +1,65 @@
+# SKILLORA PARAMETER DECISION REGISTER (spec/decisions.yaml)
+# Addresses all Section 4 parameters where final_sp.txt was silent or configurable.
+# Pre-approved deterministic defaults. Agents read this file and never invent numbers.
+
+normalizer:
+  rapidfuzz_token_set_ratio_threshold: 85.0    # 2.5: token_set_ratio threshold
+
+extractor:
+  section_weights:                             # 2.6: section weights for extraction confidence
+    experience: 1.00
+    projects: 0.95
+    skills: 0.90
+    summary: 0.85
+    education: 0.80
+
+market:
+  min_sample_size: 30                          # 3.3, 3.4, Phase 3: N >= 30 for valid statistics
+  max_stale_days: 90                           # Max age for market freshness before status STALE
+  geographic_mismatch_policy: "flag_unknown"   # If region doesn't match, market_freq is UNKNOWN
+  percentile_smoothing: "laplace"              # Laplace add-one smoothing for posting counts
+
+embeddings_alignment:
+  minilm_cosine_floor: 0.20                    # 3.3: clip min
+  minilm_cosine_ceiling: 0.80                  # 3.3: clip ceiling (0.20 + 0.60)
+
+evidence_quality:
+  weights:                                     # 3.5: factor weights for heuristic quality
+    extraction_quality: 0.30
+    requirement_mapping: 0.25
+    evidence_coverage: 0.25
+    market_freshness: 0.20
+  quality_bands:
+    high: 0.80
+    medium: 0.50
+    low: 0.00
+
+experience:
+  default_years_required_when_silent: 0.0      # 3.3 S_exp: 0 indicates no requirement specified
+
+forecasting:
+  holt_min_observations: 4                     # Min quarters of data required to fit Holt
+  prediction_interval_alpha: 0.05              # 95% interval widening 0.05 * k * forecast
+
+centrality:
+  pagerank_damping: 0.85                       # Standard PageRank damping
+  edge_direction: "prereq_to_target"
+
+roadmap:
+  hours_per_priority_point: 10.0               # Estimated learning effort
+  max_hours_per_skill: 40.0
+
+security_and_limits:
+  rate_limit_per_minute: 60
+  jwt_access_ttl_minutes: 60
+  jwt_refresh_ttl_days: 7
+  max_upload_size_mb: 10
+  max_resume_pages: 15
+  parser_timeout_seconds: 30
+  task_retry_max: 3
+  task_backoff_base: 2.0
+  task_time_limit_seconds: 300
+
+dedup:
+  job_near_duplicate_cosine_threshold: 0.95
+

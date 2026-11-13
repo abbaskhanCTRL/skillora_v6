@@ -1,0 +1,64 @@
+name: Skillora CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: skillora_v5
+          POSTGRES_USER: skillora_owner
+          POSTGRES_PASSWORD: Password123!
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+
+    - name: Run unit & integration tests
+      env:
+        DATABASE_URL: postgresql+psycopg://skillora_owner:Password123!@localhost:5432/skillora_v5
+      run: |
+        pytest -v tests/
+
+    - name: Run Phase 7 evaluations
+      run: |
+        python eval/build_gold.py
+        python eval/skill_extraction_eval.py
+        python eval/retrieval_eval.py
+        python eval/baseline_comparison.py
+        python eval/proficiency_sensitivity.py
+        python eval/fairness_eval.py
+        python eval/taxonomy_coverage.py
+        python eval/robustness_eval.py
+        python eval/forecast_backtest.py
+        python eval/calibration_eval.py
+        python scripts/render_eval_docs.py
+

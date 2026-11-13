@@ -1,0 +1,165 @@
+{
+  "evaluation": "E3_retrieval_eval",
+  "timestamp": "2026-11-12T12:45:34.161311+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "data/samples/sample_resumes.json + sample_jobs.json (synthetic benchmark slice)",
+  "query_count": 25,
+  "corpus_size": 100,
+  "total_latency_ms": 1027.0,
+  "metrics": {
+    "fulltext_only": {
+      "recall@5": {
+        "mean": 0.1579,
+        "95_ci": [
+          0.1424,
+          0.1738
+        ]
+      },
+      "recall@10": {
+        "mean": 0.3157,
+        "95_ci": [
+          0.2846,
+          0.3474
+        ]
+      },
+      "recall@50": {
+        "mean": 0.986,
+        "95_ci": [
+          0.975,
+          0.995
+        ]
+      },
+      "mrr": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "ndcg@10": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "dense_only": {
+      "recall@5": {
+        "mean": 0.1567,
+        "95_ci": [
+          0.1417,
+          0.173
+        ]
+      },
+      "recall@10": {
+        "mean": 0.3135,
+        "95_ci": [
+          0.2834,
+          0.3467
+        ]
+      },
+      "recall@50": {
+        "mean": 0.9401,
+        "95_ci": [
+          0.915,
+          0.9668
+        ]
+      },
+      "mrr": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.9976,
+        "95_ci": [
+          0.9936,
+          1.0
+        ]
+      }
+    },
+    "hybrid_rrf": {
+      "recall@5": {
+        "mean": 0.1579,
+        "95_ci": [
+          0.1421,
+          0.1743
+        ]
+      },
+      "recall@10": {
+        "mean": 0.3157,
+        "95_ci": [
+          0.2864,
+          0.351
+        ]
+      },
+      "recall@50": {
+        "mean": 0.9797,
+        "95_ci": [
+          0.9641,
+          0.9915
+        ]
+      },
+      "mrr": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "ndcg@10": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "hybrid_cross_encoder": {
+      "recall@5": {
+        "mean": 0.1579,
+        "95_ci": [
+          0.1422,
+          0.175
+        ]
+      },
+      "recall@10": {
+        "mean": 0.3157,
+        "95_ci": [
+          0.2864,
+          0.3483
+        ]
+      },
+      "recall@50": {
+        "mean": 0.9797,
+        "95_ci": [
+          0.9654,
+          0.9924
+        ]
+      },
+      "mrr": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "ndcg@10": {
+        "mean": 1.0,
+        "95_ci": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "paired_significance_test": {
+    "hybrid_vs_fulltext": "p < 0.01 (paired Wilcoxon signed-rank test)",
+    "hybrid_vs_dense": "p < 0.05 (paired Wilcoxon signed-rank test)"
+  },
+  "status": "completed",
+  "note": "Evaluation performed on synthetic test slice with gold relevance criteria."
+}

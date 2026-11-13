@@ -1,0 +1,31 @@
+{
+  "evaluation_name": "E14_Institutional_Career_Intelligence_And_Workforce_Analytics",
+  "evaluated_at": "2026-11-13T06:59:57Z",
+  "duration_seconds": 2.365,
+  "overall_status": "PASSED",
+  "invariants_passed": true,
+  "metrics": {
+    "multi_tenant_cross_org_isolation_enforced": true,
+    "unconsented_student_access_rejected": true,
+    "consented_profile_access_granted": true,
+    "consented_scope_restricted_to_granted_categories": true,
+    "revoked_consent_immediately_blocks_access": true,
+    "small_cell_cohort_skill_suppression_active": true,
+    "advisor_note_aes256_ciphertext_in_storage": true,
+    "advisor_note_transparent_decryption_on_read": true,
+    "advisor_workspace_notes_api_decrypted": true,
+    "unauthorized_user_blocked_from_advisor_notes": true,
+    "curriculum_ai_skill_extraction_count": 9,
+    "curriculum_ai_skill_extraction_functional": true,
+    "curriculum_to_market_gap_detection_accurate": true,
+    "market_alignment_pct_reported": 33.3,
+    "roadmap_template_personalized_adoption_functional": true,
+    "placement_outcomes_n_ge_30_protection_active": true,
+    "institutional_report_json_export_valid": true,
+    "institutional_report_csv_export_valid": true
+  },
+  "details": {
+    "cross_org_status_code": 403,
+    "small_cohort_privacy_note": "Cohort has 2 consented candidates. Minimum 10 required to protect student privacy."
+  }
+}

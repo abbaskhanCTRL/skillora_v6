@@ -1,0 +1,73 @@
+# SKILLORA SPEC-LOCK CONSTANTS (spec/constants.yaml)
+# Copied verbatim from final_sp.txt (Backend Master Prompt V3, Final)
+# Loaded directly by app/core/config.py. Never retype from memory.
+
+metadata:
+  spec_name: "SKILLORA - BACKEND MASTER PROMPT (V3, FINAL)"
+  spec_version: "3.0"
+  locked_at: "2026-11-03T22:09:00Z"
+
+scoring:
+  SCORING_VERSION: "1.0"                     # Section 3 header
+  WEIGHT_SUM: 1.0                            # Section 3 header: "weights asserted to sum to 1.0 at startup"
+  DEFAULT_EXPECTED_LEVEL: 0.70               # Section 3 header, 2.7, 3.11: "default 0.70 only when no defensible level exists; flag assumed_level=true"
+  
+  # Requirement importance weights a_i (Section 3 header)
+  WEIGHT_REQUIRED: 1.0                       # Section 3 header: "required 1.0"
+  WEIGHT_PREFERRED: 0.5                      # Section 3 header: "preferred 0.5"
+  WEIGHT_OPTIONAL: 0.2                       # Section 3 header: "optional 0.2"
+
+  # Base credit c_i (Section 3.1)
+  CREDIT_EXACT: 1.0                          # Section 3.1: "exact or trusted alias with evidence = 1.0"
+  CREDIT_SEMANTIC_FACTOR: 0.85               # Section 3.1: "semantic = 0.85*cosine"
+  COSINE_SEMANTIC_THRESHOLD: 0.75            # Section 3.1: "cosine >= 0.75"
+  CREDIT_RELATED: 0.40                       # Section 3.1: "related via curated taxonomy edge = 0.4"
+  CREDIT_MISSING: 0.0                        # Section 3.1: "otherwise 0"
+
+  # Proficiency adjustment (Section 3.2)
+  ALPHA_PROFICIENCY: 0.40                    # Section 3.2: "alpha = 0.40 (design choice, not an established optimum)"
+
+  # 5-Dimensional weights (Section 3.3)
+  # R = 0.35*S_skill + 0.30*S_critical + 0.15*S_semantic + 0.10*S_exp + 0.10*S_market
+  WEIGHT_SKILL: 0.35                         # Section 3.3
+  WEIGHT_CRITICAL: 0.30                      # Section 3.3
+  WEIGHT_SEMANTIC: 0.15                      # Section 3.3
+  WEIGHT_EXP: 0.10                           # Section 3.3
+  WEIGHT_MARKET: 0.10                        # Section 3.3
+
+  # Critical set Q criteria (Section 3.3)
+  CRITICAL_MARKET_FREQ_THRESHOLD: 0.60       # Section 3.3: "market_freq >= 0.60 in comparable role postings"
+  CRITICAL_CENTRALITY_PERCENTILE: 60.0       # Section 3.3: "tau = 60th percentile within the role's skills"
+
+  # Semantic Alignment (Section 3.3)
+  BETA_SEMANTIC: 0.50                        # Section 3.3: "beta = 0.50 (configurable)"
+  COSINE_CLIP_MIN: 0.20                      # Section 3.3: "clip((cos(e_cand,e_job) - 0.20)/0.60, 0, 1)"
+  COSINE_CLIP_DENOM: 0.60                    # Section 3.3: "clip((cos(e_cand,e_job) - 0.20)/0.60, 0, 1)"
+
+  # Experience Evidence (Section 3.3)
+  EXP_YEARS_WEIGHT: 0.70                     # Section 3.3: "0.7*(years/years_required)"
+  EXP_EVIDENCE_WEIGHT: 0.30                  # Section 3.3: "0.3*E"
+
+  # Market Alignment (Section 3.3)
+  MARKET_TOP_K_SKILLS: 20                    # Section 3.3: "T = top-20 demanded skills"
+
+  # Gaps and Priority (Section 3.6)
+  GAP_MATCHED_THRESHOLD: 0.90                # Section 3.6: "MATCHED >= 0.90"
+  GAP_PARTIAL_MIN: 0.30                      # Section 3.6: "PARTIAL 0.30-0.90"
+  GAP_PARTIAL_MAX: 0.90                      # Section 3.6: "PARTIAL 0.30-0.90"
+  GAP_CRITICAL_SIZE_THRESHOLD: 0.40          # Section 3.6: "PARTIAL with gap_size >= 0.40"
+  PRIORITY_WEIGHT_CRITICALITY: 0.40          # Section 3.6: "priority = 0.40*criticality"
+  PRIORITY_WEIGHT_MARKET_DEMAND: 0.25        # Section 3.6: "0.25*market_demand"
+  PRIORITY_WEIGHT_CENTRALITY: 0.20           # Section 3.6: "0.20*centrality"
+  PRIORITY_WEIGHT_GAP_SIZE: 0.15             # Section 3.6: "0.15*gap_size"
+
+retrieval:
+  RETRIEVAL_DENSE_K: 200                     # Phase 3: "dense pgvector HNSW cosine top-K (K=200)"
+  RETRIEVAL_FULLTEXT_K: 200                  # Phase 3: "PostgreSQL full-text ts_rank_cd top-K (K=200)"
+  RETRIEVAL_RRF_K: 60                        # Phase 3: "Reciprocal Rank Fusion score = sum 1/(60 + rank)"
+  RETRIEVAL_RERANK_TOP_K: 50                 # Phase 3: "optional cross-encoder rerank of top 50"
+
+embeddings:
+  EMBEDDING_DIMENSIONS: 384                  # Section 1, Phase 1.2: "Vector(384)"
+  EMBEDDING_MODEL_ID: "all-MiniLM-L6-v2"     # Section 1: "sentence-transformers all-MiniLM-L6-v2 (384-d)"
+

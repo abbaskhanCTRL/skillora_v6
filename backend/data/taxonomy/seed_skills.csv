@@ -1,0 +1,52 @@
+canonical_name,category,aliases,esco_id,onet_id,prerequisites,related_skills
+Python,Programming Languages,"py,python3,python 3",ESCO-0001,ONET-15-1252.00,,FastAPI;Django;Pandas;NumPy
+TypeScript,Programming Languages,"ts,typescript.js",ESCO-0002,ONET-15-1252.00,JavaScript,JavaScript;React;Node.js
+JavaScript,Programming Languages,"js,es6,ecmascript",ESCO-0003,ONET-15-1252.00,,TypeScript;Node.js;React;Vue.js
+React,Web Frameworks,"react.js,reactjs",ESCO-0004,ONET-15-1254.00,JavaScript,Next.js;Redux;TypeScript;CSS
+Next.js,Web Frameworks,"nextjs,next js",ESCO-0005,ONET-15-1254.00,React,React;TypeScript;Node.js;Vercel
+Node.js,Web Frameworks,"nodejs,node",ESCO-0006,ONET-15-1252.00,JavaScript,Express;NestJS;TypeScript;REST APIs
+FastAPI,Web Frameworks,"fast api",ESCO-0007,ONET-15-1252.00,Python,Python;Pydantic;Uvicorn;SQLAlchemy
+Django,Web Frameworks,"django framework",ESCO-0008,ONET-15-1252.00,Python,Python;PostgreSQL;REST APIs
+Docker,DevOps & Cloud,"docker container,containerization",ESCO-0009,ONET-15-1252.00,,Kubernetes;Linux;CI/CD
+Kubernetes,DevOps & Cloud,"k8s,k8s cluster",ESCO-0010,ONET-15-1252.00,Docker,Docker;Helm;Cloud Computing;CI/CD
+PostgreSQL,Databases,"postgres,psql,pgvector",ESCO-0011,ONET-15-1243.00,SQL,SQL;Redis;Database Design;SQLAlchemy
+SQL,Databases,"structured query language",ESCO-0012,ONET-15-1243.00,,PostgreSQL;MySQL;Database Optimization
+Redis,Databases,"redis cache,in-memory db",ESCO-0013,ONET-15-1243.00,,PostgreSQL;Caching;Message Queues
+Machine Learning,Artificial Intelligence,"ml,machine-learning,scikit-learn",ESCO-0014,ONET-15-2051.00,Python;Mathematics,Deep Learning;PyTorch;Scikit-Learn;Data Science
+PyTorch,Artificial Intelligence,"torch,pytorch framework",ESCO-0015,ONET-15-2051.00,Python;Machine Learning,Deep Learning;TensorFlow;NLP;Computer Vision
+TensorFlow,Artificial Intelligence,"tf,tensorflow 2",ESCO-0016,ONET-15-2051.00,Python;Machine Learning,PyTorch;Deep Learning;Keras
+Scikit-Learn,Artificial Intelligence,"sklearn,scikit learn,scikit_learn",ESCO-0017,ONET-15-2051.00,Python;Machine Learning,Pandas;NumPy;Feature Engineering
+Pandas,Data Engineering & Science,"pandas library",ESCO-0018,ONET-15-2051.00,Python,NumPy;Data Analysis;SQL
+NumPy,Data Engineering & Science,"numpy library",ESCO-0019,ONET-15-2051.00,Python,Pandas;Scientific Computing;Linear Algebra
+Git,Developer Tools,"git vcs,github,gitlab",ESCO-0020,ONET-15-1252.00,,CI/CD;Version Control;Code Review
+CI/CD,DevOps & Cloud,"continuous integration,github actions,gitlab ci",ESCO-0021,ONET-15-1252.00,Git,Docker;Testing;DevOps
+Linux,Operating Systems,"linux shell,bash,ubuntu",ESCO-0022,ONET-15-1252.00,,Docker;Bash;Networking;System Administration
+REST APIs,Software Architecture,"restful api,web apis,http api",ESCO-0023,ONET-15-1252.00,,FastAPI;Express;GraphQL;Microservices
+GraphQL,Software Architecture,"graphql api,apollo",ESCO-0024,ONET-15-1252.00,REST APIs,Node.js;TypeScript;API Design
+Tailwind CSS,Web Development,"tailwind,tailwindcss",ESCO-0025,ONET-15-1254.00,CSS,React;Next.js;CSS;UI/UX Design
+CSS,Web Development,"css3,cascading style sheets",ESCO-0026,ONET-15-1254.00,HTML,Tailwind CSS;HTML;Responsive Design
+HTML,Web Development,"html5,semantic html",ESCO-0027,ONET-15-1254.00,,CSS;JavaScript;Accessibility
+Natural Language Processing,Artificial Intelligence,"nlp,spacy,transformers,llm",ESCO-0028,ONET-15-2051.00,Machine Learning,spaCy;Transformers;BERT;LLMs
+Deep Learning,Artificial Intelligence,"dl,neural networks,cnn,rnn",ESCO-0029,ONET-15-2051.00,Machine Learning,PyTorch;TensorFlow;Computer Vision;NLP
+Prompt Engineering,Artificial Intelligence,"prompting,in-context learning",ESCO-0030,ONET-15-2051.00,,LLMs;Generative AI;RAG
+RAG,Artificial Intelligence,"retrieval augmented generation,vector search",ESCO-0031,ONET-15-2051.00,Natural Language Processing,pgvector;LangChain;Embeddings;LLMs
+Celery,Distributed Systems,"celery worker,task queue",ESCO-0032,ONET-15-1252.00,Python,Redis;Message Queues;Async Processing
+SQLAlchemy,Databases,"orm,sqlalchemy async",ESCO-0033,ONET-15-1252.00,Python;SQL,PostgreSQL;FastAPI;Alembic
+Alembic,Databases,"db migrations,database migration",ESCO-0034,ONET-15-1252.00,SQLAlchemy,PostgreSQL;SQLAlchemy
+spaCy,Natural Language Processing,"spacy nlp,ner,phrase matcher",ESCO-0035,ONET-15-2051.00,Python;Natural Language Processing,NLP;Text Extraction
+RapidFuzz,Algorithms,"fuzzy matching,token_set_ratio",ESCO-0036,ONET-15-1252.00,Python,String Algorithms;Levenshtein
+Pydantic,Software Architecture,"data validation,pydantic v2",ESCO-0037,ONET-15-1252.00,Python,FastAPI;Type Hints;Data Validation
+Unit Testing,Software Quality,"pytest,unit tests,tdd",ESCO-0038,ONET-15-1253.00,Python,Integration Testing;CI/CD;Mocking
+Integration Testing,Software Quality,"api testing,system testing",ESCO-0039,ONET-15-1253.00,Unit Testing,CI/CD;Test Automation;End-to-End Testing
+Data Structures,Computer Science,"algorithms,trees,graphs,hash tables",ESCO-0040,ONET-15-1252.00,,Algorithms;Complexity Analysis;System Design
+System Design,Software Architecture,"distributed systems,high availability,scalability",ESCO-0041,ONET-15-1252.00,REST APIs;Databases,Microservices;Load Balancing;Caching
+Cloud Computing,DevOps & Cloud,"aws,gcp,azure,cloud infrastructure",ESCO-0042,ONET-15-1252.00,,Docker;Kubernetes;Terraform
+Terraform,DevOps & Cloud,"iac,infrastructure as code",ESCO-0043,ONET-15-1252.00,Cloud Computing,Cloud Computing;AWS;GCP;DevOps
+Prometheus,Observability,"metrics,monitoring,alerting",ESCO-0044,ONET-15-1252.00,,Grafana;Observability;SRE
+Grafana,Observability,"dashboards,telemetry visualization",ESCO-0045,ONET-15-1252.00,Prometheus,Prometheus;Observability;Logging
+Microservices,Software Architecture,"service oriented architecture,micro service",ESCO-0046,ONET-15-1252.00,System Design,Docker;Kubernetes;REST APIs;Message Queues
+Message Queues,Distributed Systems,"rabbitmq,kafka,redis pubsub",ESCO-0047,ONET-15-1252.00,System Design,Celery;Redis;Distributed Systems
+Vector Databases,Artificial Intelligence,"pgvector,faiss,chroma,pinecone,embeddings index",ESCO-0048,ONET-15-2051.00,Machine Learning,RAG;PostgreSQL;Embeddings
+Large Language Models,Artificial Intelligence,"llm,llms,gpt,llama,claude,gemini",ESCO-0049,ONET-15-2051.00,Natural Language Processing,Prompt Engineering;RAG;Generative AI
+Agile Methodologies,Project Management,"scrum,kanban,sprint planning",ESCO-0050,ONET-15-1252.00,,Jira;Collaboration;Team Leadership
+

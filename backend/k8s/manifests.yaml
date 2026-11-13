@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skillora-api
+  labels:
+    app: skillora-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: skillora-api
+  template:
+    metadata:
+      labels:
+        app: skillora-api
+    spec:
+      containers:
+      - name: api
+        image: skillora/backend:1.0.0
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: skillora-config
+        - secretRef:
+            name: skillora-secrets
+        resources:
+          limits:
+            cpu: "1000m"
+            memory: "1024Mi"
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: skillora-api-service
+spec:
+  selector:
+    app: skillora-api
+  ports:
+  - port: 8000
+    targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: skillora-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/websocket-services: skillora-api-service
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+spec:
+  rules:
+  - host: api.skillora.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: skillora-api-service
+            port:
+              number: 8000
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: skillora-config
+data:
+  APP_ENV: "production"
+  SCORING_VERSION: "1.0"
+---
+# Inject runtime secrets cleanly via `kubectl create secret generic skillora-secrets`
+# or an ExternalSecrets / Vault CSI provider — NEVER commit literal secrets in Git.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: skillora-secrets
+type: Opaque
+stringData:
+  DATABASE_URL: "${DATABASE_URL}"
+  APP_PII_KEY: "${PII_ENCRYPTION_KEY}"
+  JWT_SECRET: "${JWT_SECRET}"
+  BLIND_INDEX_KEY: "${BLIND_INDEX_KEY}"
+  API_KEY_SALT: "${API_KEY_SALT}"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: skillora-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: skillora-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: skillora-api-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: skillora-api
+

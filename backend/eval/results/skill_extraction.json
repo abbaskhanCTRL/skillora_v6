@@ -1,0 +1,80 @@
+{
+  "evaluation": "E2_skill_extraction_eval",
+  "timestamp": "2026-11-12T12:45:22.207047+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "data/samples/sample_resumes.json (synthetic benchmark resumes)",
+  "total_resumes_evaluated": 100,
+  "total_ground_truth_skills": 1111,
+  "total_extracted_skills": 2073,
+  "metrics_exact": {
+    "precision": 0.5359,
+    "recall": 1.0,
+    "f1": 0.6979
+  },
+  "metrics_normalized": {
+    "precision": 0.5359,
+    "recall": 1.0,
+    "f1": 0.6979
+  },
+  "evidence_span_validity_rate": 1.0,
+  "section_breakdown": {
+    "experience": 1308,
+    "skills": 633,
+    "education": 100,
+    "summary": 32
+  },
+  "sample_error_examples": [
+    {
+      "resume_id": "d9aeb2cf-1d0d-4c8f-8b46-d52aa05d773b",
+      "candidate": "Morgan Smith",
+      "false_negatives": [],
+      "false_positives": [
+        "REST APIs",
+        "Computer science",
+        "Business"
+      ]
+    },
+    {
+      "resume_id": "e0544947-5709-411a-ac35-6b11031e1b8f",
+      "candidate": "Marcus Patel",
+      "false_negatives": [],
+      "false_positives": [
+        "REST APIs",
+        "APIs",
+        "Business"
+      ]
+    },
+    {
+      "resume_id": "94dd2928-0db2-47c2-b02e-89d2eddc9fdb",
+      "candidate": "Alex Dave",
+      "false_negatives": [],
+      "false_positives": [
+        "REST APIs",
+        "CSS",
+        "Computer science"
+      ]
+    },
+    {
+      "resume_id": "4348cf16-c355-4d40-9bfa-01c79184156a",
+      "candidate": "Rahul Kim",
+      "false_negatives": [],
+      "false_positives": [
+        "REST APIs",
+        "Computer science",
+        "Business"
+      ]
+    },
+    {
+      "resume_id": "cb84be5d-5585-4362-b87d-5f30b447ef81",
+      "candidate": "Priya Patel",
+      "false_negatives": [],
+      "false_positives": [
+        "REST APIs",
+        "Integration",
+        "Computer science"
+      ]
+    }
+  ],
+  "label_source": "generator_truth",
+  "status": "completed"
+}

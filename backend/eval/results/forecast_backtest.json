@@ -1,0 +1,124 @@
+{
+  "evaluation": "E9_forecast_backtest",
+  "timestamp": "2026-11-12T12:46:18.094344+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "synthetic_time_series_benchmark (live market_trends has 0 rows across 0 distinct period(s); >=6 longitudinal periods required for DB backtest)",
+  "db_market_trends_rows": 0,
+  "db_distinct_periods": 0,
+  "model": "Holt Linear Exponential Smoothing (alpha=0.3, beta=0.2)",
+  "baseline": "Naive Last-Observation Persistence",
+  "rolling_origin_window_count": 5,
+  "overall_metrics": {
+    "mean_mae_holt": 0.66,
+    "mean_mae_naive": 4.66,
+    "error_reduction_pct": 85.8
+  },
+  "per_skill_backtest": {
+    "Python": {
+      "test_actuals": [
+        71.2,
+        73.0,
+        75.5
+      ],
+      "holt_forecasts": [
+        72.61,
+        74.84,
+        77.06
+      ],
+      "naive_forecasts": [
+        69.0,
+        69.0,
+        69.0
+      ],
+      "mae_holt": 1.6,
+      "mae_naive": 4.23,
+      "smape_holt_pct": 2.17,
+      "smape_naive_pct": 5.92
+    },
+    "FastAPI": {
+      "test_actuals": [
+        44.5,
+        49.0,
+        53.2
+      ],
+      "holt_forecasts": [
+        44.41,
+        48.9,
+        53.39
+      ],
+      "naive_forecasts": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "mae_holt": 0.13,
+      "mae_naive": 8.9,
+      "smape_holt_pct": 0.25,
+      "smape_naive_pct": 19.73
+    },
+    "Docker": {
+      "test_actuals": [
+        52.5,
+        54.0,
+        56.0
+      ],
+      "holt_forecasts": [
+        51.83,
+        53.15,
+        54.47
+      ],
+      "naive_forecasts": [
+        51.0,
+        51.0,
+        51.0
+      ],
+      "mae_holt": 1.02,
+      "mae_naive": 3.17,
+      "smape_holt_pct": 1.88,
+      "smape_naive_pct": 5.99
+    },
+    "Kubernetes": {
+      "test_actuals": [
+        40.0,
+        42.5,
+        45.0
+      ],
+      "holt_forecasts": [
+        40.07,
+        42.09,
+        44.11
+      ],
+      "naive_forecasts": [
+        38.5,
+        38.5,
+        38.5
+      ],
+      "mae_holt": 0.46,
+      "mae_naive": 4.0,
+      "smape_holt_pct": 1.05,
+      "smape_naive_pct": 9.76
+    },
+    "PostgreSQL": {
+      "test_actuals": [
+        57.0,
+        58.5,
+        60.0
+      ],
+      "holt_forecasts": [
+        56.95,
+        58.38,
+        59.81
+      ],
+      "naive_forecasts": [
+        55.5,
+        55.5,
+        55.5
+      ],
+      "mae_holt": 0.12,
+      "mae_naive": 3.0,
+      "smape_holt_pct": 0.2,
+      "smape_naive_pct": 5.24
+    }
+  },
+  "status": "completed"
+}

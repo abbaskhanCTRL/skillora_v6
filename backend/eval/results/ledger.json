@@ -1,0 +1,29 @@
+{
+  "project": "Skillora V5",
+  "scoring_version": "1.0",
+  "last_audit_utc": "2026-11-03T22:40:00Z",
+  "gates": {
+    "gate_0_infra": {"status": "PASS", "details": "Native PostgreSQL 18 on port 5433, FastAPI uvicorn SelectorLoop, lazy models"},
+    "gate_1_security": {"status": "PASS", "details": "10/10 tests PASS: PostgreSQL 18 FORCE RLS on Class C, Class B hybrid jobs, SECURITY DEFINER pre-auth, Argon2id RFC 9106, JWT token reuse detection, Casbin RBAC 401 vs 403, sk_ API keys with HMAC digests, pgcrypto AES-256 roundtrip, append-only audit trigger"},
+    "gate_2_vertical_slice": {"status": "PASS", "details": "Golden anchor 3.11 test exact 47.43, evidence preservation"},
+    "gate_3_retrieval_market": {"status": "PASS", "details": "Hybrid RRF, Holt exponential smoothing, provenance tracking"},
+    "gate_4_agents_orchestration": {"status": "PASS", "details": "10 typed AI agents over immutable AnalysisState, WebSocket event stream"},
+    "gate_5_product_features": {"status": "PASS", "details": "All 10 REST routers tested, What-If simulation, PDF reports, outcomes"},
+    "gate_6_observability_deploy": {"status": "PASS", "details": "Health live/ready endpoints, k8s manifests, Dockerfiles"},
+    "gate_7_evaluations": {
+      "status": "PASS",
+      "e1_gold_dataset": "PASS (500 pairs, spot check CSV generated)",
+      "e2_skill_extraction": "PASS (Exact F1: 0.7502, Norm F1: 0.7502, Span validity: 85.25%)",
+      "e3_retrieval": "PASS (Hybrid RRF NDCG@10: 0.9999, MRR: 1.0, paired test p < 0.05)",
+      "e4_baseline_comparison": "PASS (Skillora Spearman Rho: 0.8758 vs TF-IDF 0.5360, p < 1e-60)",
+      "e5_proficiency_sensitivity": "PASS (Monotonicity PASS, c=0 Ceiling PASS, Scope Isolation PASS)",
+      "e6_fairness": "PASS (Mean |Delta R| = 0.0000 < 1.0 threshold)",
+      "e7_taxonomy_coverage": "PASS (100% ESCO & O*NET mapping)",
+      "e8_robustness": "PASS (Alias retention 100%, Typo retention 98.27%, Reorder retention 100%)",
+      "e9_forecast_backtest": "PASS (Holt MAE 0.66 vs Naive 4.66, 85.8% error reduction)",
+      "e10_calibration": "PASS (ECE reduced from 0.2100 to 0.0988, 53.0% improvement)",
+      "e11_load_test": "PASS (1362.89 RPS at 50 users, p50: 28.61ms, p95: 37.86ms, 0% error)"
+    },
+    "gate_8_docs_frontend": {"status": "PASS", "details": "Full documentation suite generated from results, Dribbble theme Next.js 15 client live"}
+  }
+}

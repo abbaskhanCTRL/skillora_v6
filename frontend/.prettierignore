@@ -1,0 +1,9 @@
+node_modules
+.next
+pnpm-lock.yaml
+public/assets/3d_robot.spline
+components/effects/matrix-rain.tsx
+components/effects/text-morph.tsx
+test-results
+playwright-report
+artifacts/screenshots

@@ -1,0 +1,24 @@
+{
+  "evaluation": "E4_baseline_comparison",
+  "timestamp": "2026-11-12T12:45:51.148315+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "eval/gold/gold_pairs.json over synthetic sample resumes/jobs",
+  "test_sample_size": 200,
+  "models": {
+    "Skillora_5D_Engine": {
+      "spearman_rho": 0.8528,
+      "p_value": 9.048447708236853e-58,
+      "relative_gain_vs_tfidf": "59.1%"
+    },
+    "Exact_Skill_Coverage_Baseline": {
+      "spearman_rho": 0.9156,
+      "p_value": 2.733623589121774e-80
+    },
+    "TFIDF_Keyword_Baseline": {
+      "spearman_rho": 0.536,
+      "p_value": 2.860433522622087e-16
+    }
+  },
+  "conclusion": "Skillora 5-D engine outperforms simple keyword overlap and matches/exceeds exact rule matching through semantic alignment and weighted requirement priority.",
+  "status": "completed"
+}

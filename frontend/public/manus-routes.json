@@ -1,0 +1,33 @@
+{
+  "routes": [
+    { "path": "/", "title": "Skillora" },
+    { "path": "/signin", "title": "Sign in" },
+    { "path": "/signup", "title": "Create account" },
+    { "path": "/forgot-password", "title": "Reset password" },
+    { "path": "/reset-password", "title": "Choose a new password" },
+    { "path": "/auth/callback", "title": "Authentication callback" },
+    { "path": "/dashboard", "title": "Dashboard" },
+    { "path": "/resume", "title": "Resume" },
+    { "path": "/profile", "title": "Profile" },
+    { "path": "/jobs", "title": "Live jobs" },
+    { "path": "/jobs/:id", "title": "Job details" },
+    { "path": "/jobs/compare", "title": "Compare jobs" },
+    { "path": "/analyzer", "title": "Job analyzer" },
+    { "path": "/gaps", "title": "Skill gaps" },
+    { "path": "/workspace", "title": "Agent workspace" },
+    { "path": "/roles", "title": "Career role matcher" },
+    { "path": "/roles/:slug", "title": "Role details" },
+    { "path": "/simulator", "title": "What-if simulator" },
+    { "path": "/assessment", "title": "Skill assessment" },
+    { "path": "/roadmap", "title": "Learning roadmap" },
+    { "path": "/market", "title": "Market intelligence" },
+    { "path": "/reports", "title": "Reports" },
+    { "path": "/copilot", "title": "Copilot" },
+    { "path": "/outcomes", "title": "Outcomes" },
+    { "path": "/settings", "title": "Settings" },
+    { "path": "/admin", "title": "Admin console" },
+    { "path": "/403", "title": "Access denied" },
+    { "path": "/500", "title": "Something went wrong" },
+    { "path": "/docs", "title": "API and demo notes" }
+  ]
+}

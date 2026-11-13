@@ -1,0 +1,19 @@
+{
+  "evaluation": "E1_build_gold",
+  "timestamp": "2026-11-12T12:45:21.233105+00:00",
+  "seed": 42,
+  "total_pairs": 500,
+  "dev_pairs_count": 300,
+  "test_pairs_count": 200,
+  "class_distribution": {
+    "0": 292,
+    "1": 114,
+    "2": 94
+  },
+  "spot_check_sample_size": 124,
+  "spot_check_file": "eval\\gold\\spot_check.csv",
+  "cohens_kappa": "not_measured (awaits human ratings in spot_check.csv)",
+  "label_source": "generator_truth",
+  "is_synthetic": true,
+  "status": "completed"
+}

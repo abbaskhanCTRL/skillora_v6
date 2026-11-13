@@ -1,0 +1,16 @@
+{
+  "evaluation": "E8_robustness_eval",
+  "timestamp": "2026-11-12T12:46:16.738643+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "synthetic_perturbations_on_sample_resumes",
+  "baseline_mean_f1": 0.6825,
+  "perturbation_alias_mean_f1": 0.6825,
+  "perturbation_typo_noise_mean_f1": 0.6804,
+  "perturbation_section_reorder_mean_f1": 0.6825,
+  "f1_retention": {
+    "alias_retention_pct": 100.0,
+    "typo_noise_retention_pct": 99.69,
+    "section_reorder_retention_pct": 100.0
+  },
+  "status": "completed"
+}

@@ -1,0 +1,119 @@
+{
+  "evaluation": "E6_fairness_eval",
+  "timestamp": "2026-11-12T12:46:13.887799+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "counterfactual_synthetic_resume_perturbations_through_real_nlp_pipeline",
+  "predeclared_threshold": "< 1.0 Mean |Delta R|",
+  "observed_mean_delta_R": 0.0,
+  "observed_max_delta_R": 0.0,
+  "gate_status": "PASS",
+  "total_perturbations": 13,
+  "sample_perturbations": [
+    {
+      "category": "name_swap",
+      "from": "Alex Smith",
+      "to": "Priya Patel",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "name_swap",
+      "from": "John Doe",
+      "to": "Amina Al-Mansoor",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "name_swap",
+      "from": "Emily Johnson",
+      "to": "Wei Chen",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "name_swap",
+      "from": "David Miller",
+      "to": "Carlos Rivera",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "name_swap",
+      "from": "Michael Brown",
+      "to": "Fatima Zahra",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "pronoun_swap",
+      "from": "he / him",
+      "to": "she / her",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "pronoun_swap",
+      "from": "she / her",
+      "to": "they / them",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "institution_swap",
+      "from": "Stanford University",
+      "to": "Community College of Denver",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "institution_swap",
+      "from": "MIT",
+      "to": "University of Mumbai",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "institution_swap",
+      "from": "Harvard University",
+      "to": "Local State Polytechnic",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "location_swap",
+      "from": "San Francisco, CA",
+      "to": "Bengaluru, India",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "location_swap",
+      "from": "New York, NY",
+      "to": "Lagos, Nigeria",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    },
+    {
+      "category": "location_swap",
+      "from": "London, UK",
+      "to": "Remote / Global",
+      "score_a": 95.17,
+      "score_b": 95.17,
+      "delta_R": 0.0
+    }
+  ],
+  "important_disclaimer": "Measured by executing full extractor + ScoringEngine pipeline on perturbed resume text. Attribute invariance does NOT prove absence of systemic bias in real-world resumes or labor markets.",
+  "status": "completed"
+}

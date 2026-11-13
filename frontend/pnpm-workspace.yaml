@@ -1,0 +1,14 @@
+packages:
+  - "."
+allowBuilds:
+  "@swc/core": true
+  core-js: true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - framer-motion@14.1.0
+  - lucide-react@1.54.0
+  - motion-dom@14.1.0
+  - motion-utils@14.1.0
+  - motion@14.1.0

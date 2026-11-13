@@ -1,0 +1,77 @@
+{
+  "evaluation": "E10_calibration_eval",
+  "timestamp": "2026-11-12T12:46:34.161565+00:00",
+  "is_synthetic": true,
+  "dataset_origin": "gold_pairs_over_synthetic_sample_resumes_and_jobs",
+  "target": "gold_relevance",
+  "dev_sample_size": 300,
+  "test_sample_size": 200,
+  "calibration_method": "Platt Scaling (Logistic Regression fitted on real ScoringEngine dev outputs)",
+  "metrics": {
+    "ece_before": 0.3013,
+    "ece_after": 0.1398,
+    "ece_reduction_pct": 53.6,
+    "brier_before": 0.1357,
+    "brier_after": 0.0409
+  },
+  "reliability_bins_before": [
+    {
+      "bin": "[0.0, 0.2]",
+      "count": 34,
+      "confidence": 0.1356,
+      "accuracy": 0.0
+    },
+    {
+      "bin": "[0.2, 0.4]",
+      "count": 55,
+      "confidence": 0.2972,
+      "accuracy": 0.0
+    },
+    {
+      "bin": "[0.4, 0.6]",
+      "count": 64,
+      "confidence": 0.4873,
+      "accuracy": 0.0
+    },
+    {
+      "bin": "[0.6, 0.8]",
+      "count": 24,
+      "confidence": 0.6989,
+      "accuracy": 0.5
+    },
+    {
+      "bin": "[0.8, 1.0]",
+      "count": 23,
+      "confidence": 0.8544,
+      "accuracy": 1.0
+    }
+  ],
+  "reliability_bins_after": [
+    {
+      "bin": "[0.0, 0.2]",
+      "count": 140,
+      "confidence": 0.0652,
+      "accuracy": 0.0
+    },
+    {
+      "bin": "[0.2, 0.4]",
+      "count": 26,
+      "confidence": 0.2645,
+      "accuracy": 0.0385
+    },
+    {
+      "bin": "[0.4, 0.6]",
+      "count": 13,
+      "confidence": 0.5391,
+      "accuracy": 1.0
+    },
+    {
+      "bin": "[0.6, 0.8]",
+      "count": 21,
+      "confidence": 0.6687,
+      "accuracy": 1.0
+    }
+  ],
+  "important_disclaimer": "Measured on actual deterministic ScoringEngine outputs over synthetic gold pairs. Calibrated probabilities estimate job-requirement relevance ONLY, never hiring probability.",
+  "status": "completed"
+}

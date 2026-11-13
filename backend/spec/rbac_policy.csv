@@ -1,0 +1,68 @@
+# Casbin RBAC Policy for Skillora V5 (spec/rbac_policy.csv)
+# Format: p, role, resource, action
+
+# --- Candidate Permissions ---
+p, candidate, resumes, create
+p, candidate, resumes, read
+p, candidate, resumes, delete
+p, candidate, analyses, create
+p, candidate, analyses, read
+p, candidate, roadmaps, read
+p, candidate, roadmaps, update
+p, candidate, outcomes, create
+p, candidate, outcomes, read
+p, candidate, outcomes, update
+p, candidate, outcomes, delete
+p, candidate, notifications, read
+p, candidate, notifications, update
+p, candidate, settings, read
+p, candidate, settings, update
+p, candidate, settings, export
+p, candidate, account, delete
+p, candidate, shares, create
+p, candidate, shares, read
+p, candidate, shares, revoke
+p, candidate, jobs, read
+p, candidate, market, read
+p, candidate, chat, create
+p, candidate, chat, read
+p, candidate, reports, create
+p, candidate, reports, read
+p, candidate, keys, read
+p, candidate, keys, create
+p, candidate, keys, revoke
+p, candidate, strategy, read
+p, candidate, strategy, create
+p, candidate, portfolio, read
+p, candidate, portfolio, create
+p, candidate, portfolio, update
+p, candidate, integrations, read
+p, candidate, integrations, create
+p, candidate, integrations, update
+
+# --- Recruiter Permissions ---
+p, recruiter, jobs, create
+p, recruiter, jobs, read
+p, recruiter, jobs, update
+p, recruiter, jobs, delete
+p, recruiter, resumes, read
+p, recruiter, analyses, read
+p, recruiter, market, read
+p, recruiter, reports, read
+p, recruiter, recruiter, read
+p, recruiter, recruiter, create
+p, recruiter, recruiter, update
+p, recruiter, shares, read
+p, recruiter, notifications, read
+p, recruiter, notifications, update
+p, recruiter, settings, read
+p, recruiter, settings, update
+p, recruiter, settings, export
+p, recruiter, account, delete
+p, recruiter, keys, read
+p, recruiter, keys, create
+p, recruiter, keys, revoke
+
+# --- Admin Permissions (Full Access across all resources & actions) ---
+p, admin, .*, .*
+

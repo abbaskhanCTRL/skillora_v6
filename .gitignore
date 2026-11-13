@@ -1,0 +1,55 @@
+# Environments & Secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node & Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+playwright-report/
+test-results/
+frontend/playwright-report/
+frontend/test-results/
+
+# Local SQLite & Backups (PostgreSQL is the sole runtime DB)
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+backend/backups/
+backend/data/archive/*.bak
+
+# Runtime User Uploads & Generated Reports (may contain PII)
+backend/uploads/*
+backend/reports/*
+!backend/uploads/.gitkeep
+!backend/reports/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Scratch & Temporary Auditor Scripts / Logs
+scratch/
+*.log
+
+

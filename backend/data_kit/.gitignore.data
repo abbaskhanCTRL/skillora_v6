@@ -1,0 +1,6 @@
+# add these lines to the repo root .gitignore
+data/raw/*
+!data/raw/*/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+backend/data/taxonomy/skills.json

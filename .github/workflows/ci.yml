@@ -1,0 +1,95 @@
+name: SKILLORA V6 CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-verification:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: skillora_v5
+          POSTGRES_USER: skillora_owner
+          POSTGRES_PASSWORD: ci_owner_password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U skillora_owner -d skillora_v5"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+
+      - name: Initialize roles, schema, RLS & seed catalog
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://skillora_owner:ci_owner_password@127.0.0.1:5433/skillora_v5
+          ALEMBIC_DATABASE_URL: postgresql+psycopg://skillora_owner:ci_owner_password@127.0.0.1:5433/skillora_v5
+          PII_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          BLIND_INDEX_KEY: "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+          API_KEY_SALT: "ci_salt_placeholder_value_for_tests_only"
+          JWT_SECRET: "ci_jwt_secret_placeholder_value_for_tests_only"
+        run: |
+          psql "$DATABASE_URL" -c "CREATE ROLE skillora_app LOGIN PASSWORD 'ci_owner_password';" || true
+          psql "$DATABASE_URL" -c "CREATE ROLE skillora_ingest LOGIN PASSWORD 'ci_owner_password';" || true
+          alembic upgrade head
+          python scripts/setup_rls.py
+          python scripts/data/seed_taxonomy.py
+
+      - name: Run static security/vocab audit & spec-lock integrity
+        working-directory: backend
+        run: |
+          python scripts/audit.py
+          python scripts/check_spec_lock.py
+
+      - name: Run full backend pytest suite under least-privilege skillora_app role
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://skillora_app:ci_owner_password@127.0.0.1:5433/skillora_v5
+          TEST_OWNER_DATABASE_URL: postgresql+psycopg://skillora_owner:ci_owner_password@127.0.0.1:5433/skillora_v5
+          TEST_INGEST_DATABASE_URL: postgresql+psycopg://skillora_ingest:ci_owner_password@127.0.0.1:5433/skillora_v5
+          PII_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          BLIND_INDEX_KEY: "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+          API_KEY_SALT: "ci_salt_placeholder_value_for_tests_only"
+          JWT_SECRET: "ci_jwt_secret_placeholder_value_for_tests_only"
+        run: pytest -v tests/
+
+  frontend-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck, ESLint, API real-mode & production build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_USE_MOCKS: "false"
+        run: |
+          pnpm typecheck
+          pnpm lint
+          node tests/api-real-mode.test.mjs
+          pnpm build
+

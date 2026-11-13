@@ -1,0 +1,85 @@
+{
+  "evaluation": "E11_load_test",
+  "timestamp": "2026-11-12T13:51:59.480936+00:00",
+  "target_url": "http://127.0.0.1:8000",
+  "hardware_environment": "Windows 10 (AMD64, 8 logical CPUs)",
+  "embedding_benchmark": {
+    "mode": "all-MiniLM-L6-v2",
+    "model_loaded": true,
+    "cold_load_ms": 9085.96,
+    "first_encode_ms": 23.55
+  },
+  "concurrency_25_users": {
+    "endpoint": "GET /health/live",
+    "concurrency": 25,
+    "total_requests": 100,
+    "duration_seconds": 0.077,
+    "requests_per_second": 1295.76,
+    "error_rate_pct": 0.0,
+    "status_codes": {
+      "200": 100
+    },
+    "latency_p50_ms": 15.5,
+    "latency_p95_ms": 22.76,
+    "latency_p99_ms": 23.75
+  },
+  "concurrency_50_users": {
+    "endpoint": "GET /health/live",
+    "concurrency": 50,
+    "total_requests": 150,
+    "duration_seconds": 0.108,
+    "requests_per_second": 1394.01,
+    "error_rate_pct": 0.0,
+    "status_codes": {
+      "200": 150
+    },
+    "latency_p50_ms": 29.08,
+    "latency_p95_ms": 33.44,
+    "latency_p99_ms": 35.39
+  },
+  "authenticated_benchmarks": {
+    "jobs_list": {
+      "endpoint": "GET /api/v1/jobs",
+      "concurrency": 15,
+      "total_requests": 60,
+      "duration_seconds": 1.874,
+      "requests_per_second": 32.01,
+      "error_rate_pct": 0.0,
+      "status_codes": {
+        "200": 60
+      },
+      "latency_p50_ms": 342.42,
+      "latency_p95_ms": 754.58,
+      "latency_p99_ms": 796.71
+    },
+    "resumes_list": {
+      "endpoint": "GET /api/v1/resumes",
+      "concurrency": 15,
+      "total_requests": 60,
+      "duration_seconds": 0.573,
+      "requests_per_second": 104.72,
+      "error_rate_pct": 0.0,
+      "status_codes": {
+        "200": 60
+      },
+      "latency_p50_ms": 111.29,
+      "latency_p95_ms": 266.16,
+      "latency_p99_ms": 290.18
+    },
+    "manual_jd_create": {
+      "endpoint": "POST /api/v1/jobs/manual",
+      "concurrency": 8,
+      "total_requests": 16,
+      "duration_seconds": 11.56,
+      "requests_per_second": 1.38,
+      "error_rate_pct": 0.0,
+      "status_codes": {
+        "200": 16
+      },
+      "latency_p50_ms": 5568.59,
+      "latency_p95_ms": 11357.23,
+      "latency_p99_ms": 11358.53
+    }
+  },
+  "status": "completed"
+}

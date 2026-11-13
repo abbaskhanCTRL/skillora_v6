@@ -1,0 +1,81 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: skillora_v6_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: skillora_v5
+      POSTGRES_USER: skillora_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in environment or .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillora_owner -d skillora_v5"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build:
+      context: ./backend
+      target: api
+    container_name: skillora_v6_migrate
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillora_owner:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/skillora_v5
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://skillora_owner:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/skillora_v5
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY:?Set BLIND_INDEX_KEY}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+    command: ["sh", "-c", "alembic upgrade head && python scripts/setup_rls.py"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      target: api
+    container_name: skillora_v6_backend
+    restart: always
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillora_app:${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}@postgres:5432/skillora_v5
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY:?Set BLIND_INDEX_KEY}
+      API_KEY_SALT: ${API_KEY_SALT:?Set API_KEY_SALT}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: skillora_v6_frontend
+    restart: always
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000/ws}
+      NEXT_PUBLIC_USE_MOCKS: "false"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:

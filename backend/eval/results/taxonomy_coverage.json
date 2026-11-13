@@ -1,0 +1,15 @@
+{
+  "evaluation": "E7_taxonomy_coverage",
+  "timestamp": "2026-11-12T12:46:15.499007+00:00",
+  "is_synthetic": false,
+  "dataset_origin": "backend/data/taxonomy/seed_skills.csv + skills_v2.json",
+  "total_canonical_skills": 50,
+  "esco_mapped_count": 50,
+  "esco_coverage_pct": 100.0,
+  "onet_mapped_count": 50,
+  "onet_coverage_pct": 100.0,
+  "both_standards_coverage_pct": 100.0,
+  "unmapped_count": 0,
+  "unmapped_sample": [],
+  "status": "completed"
+}

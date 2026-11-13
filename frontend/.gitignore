@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/
+skillora-frontend.zip
+.DS_Store
+*.tsbuildinfo

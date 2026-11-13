@@ -1,0 +1,22 @@
+{
+  "evaluation": "E12_copilot_grounding_and_retrieval",
+  "timestamp": "2026-11-12T13:50:26.264066+00:00",
+  "prompt_injection_detection": {
+    "adversarial_cases": 5,
+    "true_positives": 5,
+    "benign_cases": 3,
+    "false_positives": 0,
+    "api_neutralized": 5
+  },
+  "copilot_grounding": {
+    "unedited_abstention_passed": true,
+    "citations_and_disclaimer_passed": true
+  },
+  "vector_retrieval_check": {
+    "query": "python",
+    "returned_count": 20,
+    "latency_ms": 87.18,
+    "retrieval_mode": "all-MiniLM-L6-v2"
+  },
+  "status": "completed"
+}

@@ -1,0 +1,11 @@
+# Optional Capabilities (not required for core API startup)
+# Scanned-PDF OCR fallback (also requires system `tesseract` binary on PATH):
+pytesseract>=0.3.10
+pillow>=10.4.0
+
+# Production HashiCorp Vault secrets backend (app/core/secrets.py):
+hvac>=2.3.0
+
+# Optional Redis client (only if enabling external broker/cache later):
+redis>=5.0.8
+
