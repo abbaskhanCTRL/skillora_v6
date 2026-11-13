@@ -19,15 +19,15 @@ SKILLORA V6's intelligence systems have been independently audited, mathematical
 ## 2. Five-Dimensional Scoring Engine Lock & Mathematical Verification
 
 ### A. Approved Scoring Formula & Coefficients
-The composite compatibility indicator $S$ is computed strictly according to the approved formula:
-$$S = w_{skill} S_{skill} + w_{exp} S_{exp} + w_{market} S_{market} + w_{path} S_{path} + w_{depth} S_{depth}$$
+The composite compatibility indicator $R$ is computed strictly according to the approved formula:
+$$R = w_{skill} S_{skill} + w_{critical} S_{critical} + w_{semantic} S_{semantic} + w_{exp} S_{exp} + w_{market} S_{market}$$
 
 - **Dimension Weights:**
   - Skill Compatibility ($w_{skill}$): `0.35`
-  - Experience Alignment ($w_{exp}$): `0.30`
-  - Market Demand ($w_{market}$): `0.15`
-  - Role Trajectory ($w_{path}$): `0.10`
-  - Depth / Centrality ($w_{depth}$): `0.10`
+  - Critical Requirement Coverage ($w_{critical}$): `0.30`
+  - Semantic Alignment ($w_{semantic}$): `0.15`
+  - Experience Alignment ($w_{exp}$): `0.10`
+  - Market Alignment ($w_{market}$): `0.10`
   - Total Sum: $\sum w_i = 1.00$ (Verified via `scripts/check_spec_lock.py`)
 - **Mathematical Constants:**
   - Damping Coefficient ($\alpha$): `0.40`

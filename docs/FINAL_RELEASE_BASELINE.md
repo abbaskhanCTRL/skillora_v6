@@ -98,7 +98,7 @@
 ## 5. Frozen Architectural & Scoring Contracts
 
 - **5-D Scoring Engine Formula:**
-  $$S = w_{skill} S_{skill} + w_{exp} S_{exp} + w_{market} S_{market} + w_{path} S_{path} + w_{depth} S_{depth}$$
+  $$R = w_{skill} S_{skill} + w_{critical} S_{critical} + w_{semantic} S_{semantic} + w_{exp} S_{exp} + w_{market} S_{market}$$
   Weights: `(0.35, 0.30, 0.15, 0.10, 0.10)`
   Damping: $\alpha = 0.40$, $\beta = 0.50$
   Evidence Ceiling: $c = 0 \implies S_{skill} = 0$

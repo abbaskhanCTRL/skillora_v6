@@ -1,7 +1,8 @@
 # SKILLORA V6 — Official Final Release Decision & Engineering Sign-Off
 
-**Document Version:** 1.0.0 (Official Release Gate)  
+**Document Version:** 1.1.0 (Phase 8.2 Final Release Gate)  
 **Release Identifier:** `v6.0.0-final`  
+**Git Baseline Commit:** `1ddb337a678c60d22cc804f287ed5f977d244d00` (Verified Genuine)  
 **Application Version:** `6.0.0`  
 **Decision Date:** 2026-11-13  
 **Review Board:** Chief Technology Officer, Principal Software Architect, Senior QA Engineer, Cybersecurity Auditor, AI/ML Evaluation Specialist, DevSecOps Engineer & Release Manager  
@@ -90,10 +91,13 @@ The approved release scope includes all **37 production capabilities**:
 
 ---
 
-## 4. Known Non-Blocking Boundaries
+## 4. Known Non-Blocking Boundaries & Disclosures
 
 1. **Image PDF OCR Prerequisite:** Scanned image-only PDFs require the optional native Windows `tesseract` binary; otherwise, an explicit HTTP 422 `ExtractionError` is raised. Text-selectable PDFs and DOCX operate with 100% fidelity.
 2. **Cold-Start Placement Analytics:** Institutional placement metrics return `SAMPLE_SIZE_BELOW_THRESHOLD` until at least 30 distinct students grant research consent. This is intentional privacy preservation.
+3. **Synchronous Embedding Latency on CPU:** Ingestion of manual job postings with dense embedding generation exhibits p95 of ~11.35 seconds under concurrency on 8-core CPU hardware; asynchronous task offloading is scheduled for Horizon 1.
+4. **Institutional Small-Cell Suppression Limits:** Small-cell suppression ($< 5$ candidates) and cohort size gates ($n \ge 10$) reduce re-identification risk in aggregate views, but do not provide formal mathematical $(\epsilon, \delta)$-differential privacy guarantees against differencing attacks across overlapping sub-cohorts.
+5. **Production Disaster Recovery (RTO/RPO):** Local single-host restore was verified at 2.14 seconds for a 5.3 MB containerized DB; production cloud RTO/RPO is formally `NOT_ESTABLISHED`.
 
 ---
 

@@ -35,13 +35,13 @@ SKILLORA is a decision-support and career-development platform serving two conne
 ## 3. Five-Dimensional Scoring Mathematics & Provenance
 
 Candidate compatibility is evaluated across five explainable dimensions:
-$$S = 0.35 S_{skill} + 0.30 S_{exp} + 0.15 S_{market} + 0.10 S_{path} + 0.10 S_{depth}$$
+$$R = 0.35 S_{skill} + 0.30 S_{critical} + 0.15 S_{semantic} + 0.10 S_{exp} + 0.10 S_{market}$$
 
-- **Skill Compatibility ($S_{skill}$):** Evaluates canonical skill overlap with damping $\alpha = 0.40$ and semantic multiplier $\beta = 0.50$.
+- **Skill Compatibility ($S_{skill}$):** Evaluates canonical skill coverage with damping $\alpha = 0.40$ and semantic multiplier $\beta = 0.50$.
+- **Critical Requirement Coverage ($S_{critical}$):** Evaluates evidence coverage for core/critical skills (market frequency $\ge 60\%$).
+- **Semantic Alignment ($S_{semantic}$):** Evaluates dense profile-to-job and skill-to-requirement cosine alignment.
 - **Experience Alignment ($S_{exp}$):** Evaluates verified years of direct domain experience.
-- **Market Demand ($S_{market}$):** Integrates live job requirement frequencies from the database.
-- **Role Trajectory ($S_{path}$):** Measures career progression alignment along target role transition graphs.
-- **Depth & Centrality ($S_{depth}$):** Evaluates skill centrality ($Q$) derived via NetworkX PageRank over taxonomy DAG dependencies.
+- **Market Alignment ($S_{market}$):** Integrates live job requirement frequencies from the database.
 - **Invariants:**
   - Zero-Evidence Ceiling: $c = 0 \implies S_{skill} = 0$.
   - Missing-Dimension Renormalization: Dynamically rescales available weights when optional data is absent.

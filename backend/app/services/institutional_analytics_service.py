@@ -129,7 +129,7 @@ class InstitutionalAnalyticsService:
             "suppressed_rare_skills_count": suppressed_count,
             "skills": aggregated_skills,
             "category_distribution": category_counts,
-            "privacy_notice": f"Small-cell suppression enforced: skills held by fewer than {InstitutionalAnalyticsService.SUPPRESSION_THRESHOLD} candidates are omitted to prevent re-identification.",
+            "privacy_notice": f"Small-cell suppression enforced: skills held by fewer than {InstitutionalAnalyticsService.SUPPRESSION_THRESHOLD} candidates are omitted to prevent re-identification. Small-cell suppression is applied to reduce disclosure risk; it does not provide a formal differential privacy guarantee.",
         }
 
     @staticmethod

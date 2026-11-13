@@ -36,6 +36,12 @@
 1. **LTI 1.3 / Advantage LMS Connector:** Implement IMS Global LTI 1.3 standard integration (Canvas, Blackboard, Moodle) for single sign-on (SSO), roster synchronization, and deep-linking into course curriculum analyses.
 2. **Automated Syllabus Document OCR:** Containerized document parsing pipeline for PDF, DOCX, and PPTX syllabus uploads using PyMuPDF and layout-aware text extraction.
 3. **Faculty Curriculum Co-Pilot:** Grounded interactive tool for faculty members to simulate curriculum adjustments and evaluate real-time projected market alignment score impacts.
+4. **Asynchronous Background Processing for Dense Embedding Generation:**
+   - **Current Bottleneck:** Synchronous execution of dense embedding generation (`all-MiniLM-L6-v2`) and requirements extraction within `POST /jobs/manual` causes p95 latencies up to 11.35 seconds on CPU-only hardware.
+   - **Affected Endpoints:** `POST /api/v1/jobs/manual`, `POST /api/v1/jobs/analyze`.
+   - **Proposed Background Architecture:** Decouple embedding generation into a distributed worker queue (Celery/Redis or async worker pool) with persistent job status records.
+   - **User-Facing Processing Status:** Return `HTTP 202 Accepted` with a tracking URI (`GET /api/v1/jobs/{id}/status`) and WebSocket progress streaming, reducing initial API response time below 50ms.
+   - **Retry & Failure Handling:** Exponential backoff (max 3 retries) with dead-letter queue logging and clean transaction rollback on unrecoverable failures.
 
 ---
 

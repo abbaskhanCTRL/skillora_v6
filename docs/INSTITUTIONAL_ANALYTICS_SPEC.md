@@ -2,7 +2,7 @@
 
 ## 1. Overview & Privacy Principles
 
-Institutional analytics in SKILLORA V6 deliver deep workforce insights to university leaders, department chairs, and career advisors while upholding mathematical and differential privacy boundaries.
+Institutional analytics in SKILLORA V6 deliver workforce insights to university leaders, department chairs, and career advisors while enforcing strict privacy-preservation thresholds. Small-cell suppression and minimum cohort sizes are applied to reduce disclosure risk. This does not provide a formal mathematical differential privacy guarantee.
 
 ### Guiding Principles:
 1. **Zero Raw PII Exposure in Aggregate Views**: Analytics endpoints return aggregated distributions and percentages, never student names, emails, or personal identifiers.

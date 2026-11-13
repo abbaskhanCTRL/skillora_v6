@@ -27,7 +27,7 @@
    cd backend
    pip install -r requirements.txt        # or requirements-dev.txt for pytest/evals
    python -m alembic upgrade head         # upgrades through 0007_phase7_institutional
-   python scripts/setup_rls.py            # installs RLS policies (49 tables) & SECURITY DEFINER lookup helpers
+   python scripts/setup_rls.py            # installs RLS policies (52 tables) & SECURITY DEFINER lookup helpers
    python scripts/backfill_job_embeddings.py  # populates pgvector(384) Job.embedding column
    python scripts/encrypt_existing_uploads.py  # backfill for legacy plaintext uploads
    ```
@@ -63,3 +63,36 @@ The root `docker-compose.yml` enforces strict least-privilege separation:
 
 ## 2. Kubernetes Manifests (`backend/k8s/manifests.yaml`)
 Production declarative manifests live in `backend/k8s/manifests.yaml` (`Namespace`, `ConfigMap`, `Deployment` for `skillora-backend` & `skillora-frontend`, `Service`, `Ingress` with WebSocket annotations, `HorizontalPodAutoscaler`, `PodDisruptionBudget`, and `Job` for Alembic migrations). All sensitive environment variables (`DATABASE_URL`, `SECRET_KEY`, `JWT_SECRET`, `PII_ENCRYPTION_KEY`, `BLIND_INDEX_KEY`, `API_KEY_SALT`) use `valueFrom.secretKeyRef` referencing Kubernetes `Secret` `skillora-secrets`.
+
+---
+
+## 3. Optional OCR Engine Deployment (Scanned Image-Only PDFs)
+
+SKILLORA natively processes selectable PDFs, DOCX, TXT, and Markdown files with zero external dependencies. For environments requiring optical character recognition on scanned/image-only PDFs, the host system requires the Tesseract OCR engine.
+
+### Graceful Degradation:
+- The core API starts and functions 100% normally without Tesseract.
+- Text-selectable PDFs and DOCX files extract with 100% fidelity.
+- If an uploaded PDF contains only scanned bitmap images and Tesseract is unavailable, the API cleanly returns `HTTP 422 Unprocessable Entity` with an explicit message advising the candidate to upload a text-based document or paste text directly.
+
+### Installation Instructions:
+1. **Windows Development Setup:**
+   ```powershell
+   winget install UB-Mannheim.TesseractOCR
+   # Add to System PATH if not automatically added:
+   [Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\Tesseract-OCR", "Machine")
+   ```
+2. **Debian / Ubuntu Linux Setup:**
+   ```bash
+   sudo apt-get update && sudo apt-get install -y tesseract-ocr
+   ```
+3. **Docker Container Setup:**
+   In `backend/Dockerfile`, add:
+   ```dockerfile
+   RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr && rm -rf /var/lib/apt/lists/*
+   ```
+4. **Verification Command:**
+   ```bash
+   tesseract --version
+   ```
+
