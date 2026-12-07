@@ -769,7 +769,7 @@ export function RecruiterScreen() {
                       <small style={{ opacity: 0.75 }}>
                         {dim.label} ({Math.round(dim.weight * 100)}%)
                       </small>
-                      <strong style={{ display: "block", fontSize: "1.15rem" }}>
+                      <strong className="text-subsection block">
                         {dim.value != null ? `${Math.round(dim.value)}%` : "—"}
                       </strong>
                     </div>

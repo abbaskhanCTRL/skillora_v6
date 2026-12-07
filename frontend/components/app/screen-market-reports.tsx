@@ -964,7 +964,7 @@ export function ReportsScreen() {
               Skill passport <ArrowRight size={14} />
             </Link>
           </div>
-          <p style={{ opacity: 0.84, fontSize: "0.9rem" }}>
+          <p className="text-secondary opacity-85">
             Highlights matching evidence from your uploaded resume for a target
             role without inventing metrics, fake ATS scores, or unclaimed skills.
           </p>
@@ -1032,7 +1032,7 @@ export function ReportsScreen() {
               </div>
 
               {(activeDraft.ai_assisted_notes?.length ?? 0) > 0 && (
-                <ul style={{ paddingLeft: "1.1rem", fontSize: "0.84rem", opacity: 0.85 }}>
+                <ul className="text-secondary pl-4 opacity-85">
                   {activeDraft.ai_assisted_notes?.map((note, idx) => (
                     <li key={idx}>{note}</li>
                   ))}
@@ -1041,9 +1041,8 @@ export function ReportsScreen() {
 
               <textarea
                 aria-label="Editable tailored resume markdown"
-                className="input"
+                className="input text-code font-mono w-full"
                 rows={12}
-                style={{ width: "100%", fontFamily: "monospace", fontSize: "0.85rem" }}
                 value={draftMarkdown}
                 onChange={(e) => setDraftMarkdown(e.target.value)}
               />

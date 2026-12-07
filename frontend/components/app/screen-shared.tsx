@@ -177,8 +177,7 @@ export function FeedbackWidget({
               aria-label="Feedback category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="btn btn-ghost"
-              style={{ padding: "0.3rem 0.6rem", fontSize: "0.78rem" }}
+              className="btn btn-ghost text-caption py-1 px-2.5"
             >
               <option value="helpful">Helpful</option>
               <option value="false_positive">False Positive Skill</option>
@@ -194,8 +193,7 @@ export function FeedbackWidget({
               aria-label="Rating out of 5"
               value={rating}
               onChange={(e) => setRating(Number(e.target.value))}
-              className="btn btn-ghost"
-              style={{ padding: "0.3rem 0.6rem", fontSize: "0.78rem" }}
+              className="btn btn-ghost text-caption py-1 px-2.5"
             >
               <option value={5}>5 / 5</option>
               <option value={4}>4 / 5</option>
@@ -213,6 +211,7 @@ export function FeedbackWidget({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             maxLength={400}
+            className="input text-secondary"
             style={{
               flex: "1 1 240px",
               padding: "0.45rem 0.7rem",
@@ -220,7 +219,6 @@ export function FeedbackWidget({
               border: "1px solid rgba(255,255,255,0.14)",
               background: "rgba(10, 12, 16, 0.55)",
               color: "inherit",
-              fontSize: "0.84rem",
             }}
           />
           <button

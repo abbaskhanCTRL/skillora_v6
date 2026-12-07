@@ -510,9 +510,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {unreadCount > 0 && (
                       <button
                         type="button"
-                        className="text-link"
+                        className="text-link text-caption"
                         onClick={() => void markAllNotificationsRead()}
-                        style={{ fontSize: "0.75rem" }}
                       >
                         Mark all read
                       </button>
@@ -560,15 +559,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               gap: "0.5rem",
                             }}
                           >
-                            <strong style={{ fontSize: "0.84rem" }}>
+                            <strong className="text-secondary font-medium">
                               {item.title}
                             </strong>
                             {!item.is_read && (
                               <button
                                 type="button"
-                                className="text-link"
+                                className="text-link text-caption whitespace-nowrap"
                                 onClick={() => void markNotificationRead(item.id)}
-                                style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}
                               >
                                 Mark read
                               </button>
@@ -586,7 +584,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 }
                                 setNotifications(false);
                               }}
-                              style={{ fontSize: "0.75rem", marginTop: "0.25rem", display: "inline-flex", alignItems: "center", gap: "0.2rem" }}
+                              className="text-link text-caption mt-1 inline-flex items-center gap-1"
                             >
                               Open <ArrowUpRight size={12} />
                             </Link>

@@ -62,6 +62,21 @@ async def get_dashboard(
             {"label": "Experience Fit", "short": "Experience", "value": round(latest_analysis.experience_score) if latest_analysis.experience_score is not None else None, "status": "available" if latest_analysis.experience_score is not None else "unavailable", "weight": 10, "color": "#F5B544"},
             {"label": "Market Alignment", "short": "Market", "value": round(latest_analysis.market_score) if latest_analysis.market_score is not None else None, "status": "available" if latest_analysis.market_score is not None else "unavailable", "weight": 10, "color": "#49FCDD"},
         ]
+        def _classify_criticality(g) -> str:
+            if g.is_critical:
+                return "Critical"
+            imp = (g.importance or "").lower()
+            if imp == "optional":
+                return "Optional"
+            if imp == "preferred":
+                return "Moderate"
+            p = float(g.priority or 0.0)
+            if p >= 0.7:
+                return "High"
+            if p >= 0.4:
+                return "Moderate"
+            return "Low"
+
         gaps_list = [
             {
                 "name": g.skill_name,
@@ -69,9 +84,9 @@ async def get_dashboard(
                 "required": round(g.required_level * 100 if g.required_level <= 1.0 else g.required_level),
                 "category": "Technical",
                 "evidence": g.evidence_snippet or "Identified gap",
-                "criticality": "Critical" if g.is_critical else "High",
+                "criticality": _classify_criticality(g),
                 "reason_code": g.reason_code,
-                "explanation": f"Gap size of {g.gap_size} against target role requirement",
+                "explanation": f"Gap size of {round(g.gap_size * 100 if g.gap_size <= 1.0 else g.gap_size)}% against target role requirement",
                 "status": g.status,
             }
             for g in latest_analysis.gaps

@@ -1033,6 +1033,9 @@ function Simulator() {
     };
   }, [selectedAnalysisId]);
 
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestReqSeqRef = useRef<number>(0);
+
   const runLiveSimulation = async (
     nextOverrides = overrides,
     nextAcquired = acquiredSkills,
@@ -1042,7 +1045,7 @@ function Simulator() {
     setLiveError("");
     setStatusMsg("");
     try {
-      const res = await apiRequest<SimulationResult>(
+      const res = await apiRequest<any>(
         `/analyses/${encodeURIComponent(selectedAnalysisId)}/simulate`,
         {
           method: "POST",
@@ -1052,13 +1055,68 @@ function Simulator() {
           }),
         },
       );
-      setLiveResult(res);
+      const data = res?.data ?? res;
+      setLiveResult(data);
     } catch (err) {
       setLiveError(
         err instanceof Error ? err.message : "What-if simulation failed.",
       );
     } finally {
       setSimulating(false);
+    }
+  };
+
+  const handleSliderChange = (skillName: string, value: number) => {
+    const nextOverrides = {
+      ...overrides,
+      [skillName]: value,
+    };
+    setOverrides(nextOverrides);
+
+    if (apiMode === "live" && selectedAnalysisId) {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = setTimeout(() => {
+        const seq = ++latestReqSeqRef.current;
+        setSimulating(true);
+        setLiveError("");
+        apiRequest<any>(
+          `/analyses/${encodeURIComponent(selectedAnalysisId)}/simulate`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              proficiencies: nextOverrides,
+              acquired_skills: acquiredSkills,
+            }),
+          },
+        )
+          .then((res) => {
+            if (seq === latestReqSeqRef.current) {
+              const data = res?.data ?? res;
+              setLiveResult(data);
+            }
+          })
+          .catch((err) => {
+            if (seq === latestReqSeqRef.current) {
+              setLiveError(
+                err instanceof Error ? err.message : "Live recalculation failed.",
+              );
+            }
+          })
+          .finally(() => {
+            if (seq === latestReqSeqRef.current) {
+              setSimulating(false);
+            }
+          });
+      }, 300);
+    }
+  };
+
+  const handleReset = () => {
+    setOverrides({});
+    setAcquiredSkills([]);
+    setLiveResult(null);
+    if (apiMode === "live" && selectedAnalysisId) {
+      void runLiveSimulation({}, []);
     }
   };
 
@@ -1281,11 +1339,7 @@ function Simulator() {
                   max="100"
                   value={val}
                   onChange={(event) => {
-                    const next = {
-                      ...overrides,
-                      [skill.name]: Number(event.target.value),
-                    };
-                    setOverrides(next);
+                    handleSliderChange(skill.name, Number(event.target.value));
                   }}
                   style={{ "--skill-level": `${val}%` } as CSSProperties}
                 />
@@ -1334,7 +1388,7 @@ function Simulator() {
           </div>
 
           {apiMode === "live" && (
-            <div style={{ marginTop: "0.9rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <div style={{ marginTop: "0.9rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
               <button
                 type="button"
                 className="btn btn-primary"
@@ -1342,7 +1396,15 @@ function Simulator() {
                 onClick={() => void runLiveSimulation()}
               >
                 <Sparkles size={14} />{" "}
-                {simulating ? "Simulating…" : "Run deterministic simulation"}
+                {simulating ? "Recalculating…" : "Recalculate now"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={simulating || (Object.keys(overrides).length === 0 && acquiredSkills.length === 0)}
+                onClick={handleReset}
+              >
+                Reset to baseline
               </button>
             </div>
           )}
@@ -1399,8 +1461,8 @@ function Simulator() {
             <strong>
               {liveResult?.delta !== undefined && liveResult?.delta !== null ? (
                 <>
-                  {liveResult.delta >= 0 ? "+" : ""}
-                  {liveResult.delta.toFixed(1)} <small>PTS</small>
+                  {Number(liveResult.delta) >= 0 ? "+" : ""}
+                  {(Number(liveResult.delta) || 0).toFixed(1)} <small>PTS</small>
                 </>
               ) : apiMode === "mock" && baselineScore !== undefined && current !== undefined ? (
                 <>
@@ -1418,20 +1480,20 @@ function Simulator() {
               {Object.entries(liveResult.per_dimension_deltas).map(([k, v]) => (
                 <span className="chip" key={k}>
                   {k.replaceAll("_", " ")}:{" "}
-                  {v === null ? "N/A" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}`}
+                  {v === null ? "N/A" : `${Number(v) >= 0 ? "+" : ""}${(Number(v) || 0).toFixed(1)}`}
                 </span>
               ))}
             </div>
           )}
 
           {liveResult?.newly_covered_requirements?.length ? (
-            <p style={{ fontSize: "0.84rem" }}>
+            <p className="text-secondary">
               <strong>Newly covered:</strong>{" "}
               {liveResult.newly_covered_requirements.join(", ")}
             </p>
           ) : null}
           {liveResult?.remaining_gaps?.length ? (
-            <p style={{ fontSize: "0.84rem", opacity: 0.85 }}>
+            <p className="text-secondary opacity-85">
               <strong>Remaining gaps:</strong>{" "}
               {liveResult.remaining_gaps.slice(0, 6).join(", ")}
             </p>
@@ -1474,13 +1536,13 @@ function Simulator() {
           {savedScenarios.length > 0 && (
             <div style={{ marginTop: "0.85rem" }}>
               <span className="eyebrow">SAVED SCENARIOS</span>
-              <ul style={{ paddingLeft: "1.1rem", marginTop: "0.35rem", fontSize: "0.84rem" }}>
+              <ul className="text-secondary pl-4 mt-1">
                 {savedScenarios.slice(0, 5).map((sc) => (
                   <li key={sc.id}>
                     <strong>{sc.name}</strong>:{" "}
                     {sc.baseline_readiness ?? "—"}% → {sc.simulated_readiness ?? "—"}% (
                     {sc.delta !== null && sc.delta !== undefined
-                      ? `${sc.delta >= 0 ? "+" : ""}${sc.delta.toFixed(1)}`
+                      ? `${Number(sc.delta) >= 0 ? "+" : ""}${(Number(sc.delta) || 0).toFixed(1)}`
                       : "N/A"}
                     )
                   </li>
@@ -1493,10 +1555,13 @@ function Simulator() {
             analysisId={selectedAnalysisId}
             onScenariosChanged={() => {
               if (apiMode === "live" && selectedAnalysisId) {
-                void apiRequest<SavedScenario[]>(
+                void apiRequest<any>(
                   `/analyses/${encodeURIComponent(selectedAnalysisId)}/scenarios`,
                 )
-                  .then(setSavedScenarios)
+                  .then((rows) => {
+                    const data = Array.isArray(rows) ? rows : (rows as any)?.data ?? [];
+                    setSavedScenarios(data);
+                  })
                   .catch(() => {});
               }
             }}
@@ -1737,7 +1802,7 @@ function Assessment() {
               {activeQuiz.content_origin.toUpperCase()} · VALIDATED EXAM:{" "}
               {activeQuiz.is_validated_exam ? "YES" : "NO"}
             </span>
-            <p style={{ marginTop: "0.35rem", fontSize: "0.88rem", opacity: 0.85 }}>
+            <p className="text-body opacity-85 mt-1">
               {activeQuiz.validation_warning ?? activeQuiz.disclaimer}
             </p>
           </GlassEffect>
@@ -2092,7 +2157,7 @@ function RoadmapScreen() {
               value={weeklyHours}
               onChange={(e) => setWeeklyHours(Math.max(1, Number(e.target.value) || 8))}
             />
-            <span style={{ fontSize: "0.82rem", opacity: 0.75 }}>hrs/wk</span>
+            <span className="text-caption opacity-75">hrs/wk</span>
             <button
               type="button"
               className="btn btn-primary"
@@ -2252,7 +2317,7 @@ function RoadmapScreen() {
                         </div>
 
                         {item.rationale && (
-                          <p style={{ fontSize: "0.86rem", opacity: 0.85 }}>
+                          <p className="text-secondary opacity-85">
                             {item.rationale}
                           </p>
                         )}
@@ -2265,12 +2330,12 @@ function RoadmapScreen() {
                           </div>
                         )}
                         {item.practical_activity && (
-                          <p style={{ fontSize: "0.83rem", opacity: 0.82 }}>
+                          <p className="text-secondary opacity-80">
                             <strong>Practical build:</strong> {item.practical_activity}
                           </p>
                         )}
                         {item.expected_deliverable && (
-                          <p style={{ fontSize: "0.83rem", opacity: 0.82 }}>
+                          <p className="text-secondary opacity-80">
                             <strong>Deliverable:</strong> {item.expected_deliverable}
                           </p>
                         )}

@@ -5,10 +5,31 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-bebas)", "Bebas Neue", "sans-serif"],
-        mono: ["var(--font-bebas)", "Bebas Neue", "monospace"],
+        sans: [
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-mono)",
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace",
+        ],
         display: ["var(--font-bebas)", "Bebas Neue", "sans-serif"],
-        heading: ["var(--font-bebas)", "Bebas Neue", "sans-serif"],
+        heading: [
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
       },
       colors: {
         bg: "#0A0A0C",

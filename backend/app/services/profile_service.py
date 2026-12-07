@@ -417,6 +417,19 @@ async def update_profile(
         )
 
     await db.flush()
+    if changed_fields and profile.selected_resume_id:
+        if "user_confirmed_skills" in changed_fields or "target_role" in changed_fields:
+            try:
+                from app.services.pipeline_service import match_and_analyze_resume
+                new_analysis = await match_and_analyze_resume(
+                    profile.selected_resume_id, user.id, user.tenant_id, db
+                )
+                if new_analysis:
+                    await db.commit()
+            except Exception as re_err:
+                import structlog
+                structlog.get_logger(__name__).warning("profile_change_reanalysis_failed", error=str(re_err))
+
     payload = await serialize_profile(db, user, profile)
     await ensure_tenant_rls(db, user.tenant_id)
     await db.commit()

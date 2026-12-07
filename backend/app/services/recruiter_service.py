@@ -546,12 +546,15 @@ async def compare_shared_candidate_to_job(
     ]
     profs = {s["skill_name"]: float(s["proficiency"]) for s in snapshot["skills"]}
 
+    cand_yrs = float(snapshot["experience_years"]) if snapshot.get("experience_years") is not None else None
+    job_yrs = float(job.years_required) if job.years_required is not None else None
+
     score_res = ScoringEngine.compute_scores(
         candidate_skills=cand_skills,
         job_requirements=job_reqs,
         proficiencies=profs,
-        candidate_years=float(snapshot.get("experience_years") or 2.0),
-        job_years_required=float(job.years_required or 2.0),
+        candidate_years=cand_yrs,
+        job_years_required=job_yrs,
     )
 
     cand_map = {s["skill_name"].lower(): s for s in snapshot["skills"]}

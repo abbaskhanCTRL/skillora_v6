@@ -403,7 +403,7 @@ export function PortfolioIntelligenceScreen() {
                     {art.user_confirmed_contribution ? "Confirmed & Passport Ready" : "Unconfirmed Draft"}
                   </span>
                 </div>
-                {art.documentation_excerpt && <p style={{ fontSize: "0.86rem", opacity: 0.85, margin: 0 }}>{art.documentation_excerpt}</p>}
+                {art.documentation_excerpt && <p className="text-secondary opacity-85 m-0">{art.documentation_excerpt}</p>}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                   {(art.inferred_skills || []).map((s, idx) => {
                     const name = extractSkillLabel(s);
@@ -587,7 +587,7 @@ export function IntegrationsPlatformScreen() {
               {catalog.map((ad) => (
                 <div key={ad.provider} style={{ padding: "0.75rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.09)" }}>
                   <strong>{ad.name}</strong>
-                  <div style={{ fontSize: "0.8rem", opacity: 0.78, marginTop: "0.2rem" }}>
+                  <div className="text-caption opacity-80 mt-1">
                     {ad.category} · {ad.cost} · {ad.status}
                   </div>
                 </div>
@@ -679,7 +679,7 @@ export function IntegrationsPlatformScreen() {
                   >
                     <div>
                       <strong>{ep.url}</strong>
-                      <div style={{ fontSize: "0.8rem", opacity: 0.78 }}>secret v{ep.secret_version}</div>
+                      <div className="text-caption opacity-80">secret v{ep.secret_version}</div>
                     </div>
                     <div style={{ display: "flex", gap: "0.45rem" }}>
                       <button
@@ -925,7 +925,7 @@ export function Phase6AdminPanels() {
       <GlassEffect style={{ padding: "1.25rem" }}>
         <span className="eyebrow">TASK K · CONSENTED OUTCOME LEARNING</span>
         <h2>Cohort aggregation status</h2>
-        <p style={{ opacity: 0.85, fontSize: "0.88rem" }}>
+        <p className="text-body opacity-85">
           {String(cohorts?.message ?? cohorts?.disclaimer ?? "Strict n >= 30 unique opted-in non-synthetic candidate threshold.")}
         </p>
       </GlassEffect>

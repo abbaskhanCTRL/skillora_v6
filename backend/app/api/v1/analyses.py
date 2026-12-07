@@ -58,6 +58,7 @@ router = APIRouter(prefix="/analyses", tags=["Analyses"])
 class AnalysisRunRequest(BaseModel):
     resume_id: Optional[str] = None
     job_id: Optional[str] = None
+    target_role: Optional[str] = None
 
 @router.post("")
 @router.post("/")
@@ -101,6 +102,31 @@ async def run_analysis(
 
     # Fetch target real job from Data Kit
     chosen_job_id = target_job_id
+    if not chosen_job_id:
+        target_role_query = req.target_role if req else None
+        if not target_role_query:
+            stmt_prof = select(CandidateProfile).where(CandidateProfile.user_id == user.id)
+            res_prof = await db.execute(stmt_prof)
+            cand_prof = res_prof.scalar_one_or_none()
+            if cand_prof and cand_prof.target_role:
+                target_role_query = cand_prof.target_role
+
+        if target_role_query:
+            role_kw = target_role_query.strip()
+            stmt_target_job = (
+                select(Job.id)
+                .where(
+                    (Job.tenant_id == user.tenant_id) | (Job.is_public == True),
+                    Job.title.ilike(f"%{role_kw}%"),
+                )
+                .order_by(Job.created_at.desc())
+                .limit(1)
+            )
+            res_tj = await db.execute(stmt_target_job)
+            matched_tj_id = res_tj.scalar_one_or_none()
+            if matched_tj_id:
+                chosen_job_id = str(matched_tj_id)
+
     if not chosen_job_id:
         cand_skill_names = [s.skill_name for s in resume.skills if s.review_status != "rejected"]
         chosen_job_id = await find_best_matching_job_id(cand_skill_names, db, tenant_id=user.tenant_id)
@@ -771,6 +797,53 @@ async def save_simulation_scenario(
     return out
 
 
+@router.get("/{analysis_id}/scenarios/compare")
+async def compare_all_saved_scenarios_for_analysis(
+    analysis_id: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    await ensure_tenant_rls(db, user.tenant_id)
+    stmt_an = select(Analysis).where(
+        Analysis.id == analysis_id,
+        Analysis.user_id == user.id,
+        Analysis.tenant_id == user.tenant_id,
+    )
+    analysis = (await db.execute(stmt_an)).scalar_one_or_none()
+
+    stmt = select(SimulationScenario).where(
+        SimulationScenario.analysis_id == analysis_id,
+        SimulationScenario.user_id == user.id,
+        SimulationScenario.tenant_id == user.tenant_id,
+        SimulationScenario.is_deleted == False,
+    ).order_by(SimulationScenario.created_at.desc())
+    rows = (await db.execute(stmt)).scalars().all()
+
+    compared = []
+    for s in rows:
+        compared.append({
+            "id": s.id,
+            "analysis_id": s.analysis_id,
+            "name": s.name,
+            "scenario_type": s.scenario_type or "skill_upgrade",
+            "strategy_mode": s.strategy_mode,
+            "baseline_readiness": s.baseline_readiness,
+            "simulated_readiness": s.simulated_readiness,
+            "delta": s.delta,
+            "overrides": s.overrides or [],
+            "override_count": len(s.overrides or []),
+            "scoring_version": s.scoring_version,
+            "assumptions": s.assumptions or [],
+            "hypothetical": True,
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+        })
+    return {
+        "analysis_id": analysis_id,
+        "baseline_readiness": analysis.readiness_raw if analysis else None,
+        "scenarios": compared,
+    }
+
+
 @router.post("/scenarios/compare")
 async def compare_scenarios_endpoint(
     req: ScenarioCompareRequest,
@@ -901,4 +974,33 @@ async def optimize_analysis_strategy(
         horizon_weeks=req.horizon_weeks,
         known_effort_hours=effort_map,
     )
+
+
+scenarios_router = APIRouter(prefix="/scenarios", tags=["Scenarios"])
+
+@scenarios_router.patch("/{scenario_id}")
+async def top_rename_scenario(
+    scenario_id: str,
+    req: ScenarioRenameRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await rename_scenario_endpoint(scenario_id, req, user, db)
+
+@scenarios_router.delete("/{scenario_id}")
+async def top_soft_delete_scenario(
+    scenario_id: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await soft_delete_scenario_endpoint(scenario_id, user, db)
+
+@scenarios_router.post("/{scenario_id}/restore")
+async def top_restore_scenario(
+    scenario_id: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await restore_scenario_endpoint(scenario_id, user, db)
+
 

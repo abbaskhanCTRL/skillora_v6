@@ -172,7 +172,9 @@ class ScoringEngine:
         for k, v in (proficiencies or {}).items():
             if v is not None:
                 prof_by_lower[k.strip().lower()] = float(v)
-                prof_by_cid[_normalize_cid(k)] = float(v)
+                cid = _normalize_cid(k)
+                if cid not in prof_by_cid or float(v) > prof_by_cid[cid]:
+                    prof_by_cid[cid] = float(v)
 
         # Normalize candidate experience/project evidence by canonical ID
         cand_exp_cids: Set[str] = set()
@@ -220,7 +222,27 @@ class ScoringEngine:
         mapped_reqs_count = 0
         evidence_covered_reqs_count = 0
 
+        # Deduplicate job requirements by canonical ID to resist repeated representations (Invariant 8)
+        imp_order = {"required": 3, "preferred": 2, "optional": 1}
+        deduped_reqs: List[Dict[str, Any]] = []
+        seen_req_cids: Dict[str, int] = {}
         for req in job_requirements:
+            s_name = req.get("skill_name", "")
+            if not s_name:
+                continue
+            canon_id = (req.get("canonical_id") or _normalize_cid(s_name)).strip().lower()
+            if canon_id in seen_req_cids:
+                idx = seen_req_cids[canon_id]
+                prev = deduped_reqs[idx]
+                p_imp = imp_order.get(str(prev.get("importance", "required")).lower(), 1)
+                c_imp = imp_order.get(str(req.get("importance", "required")).lower(), 1)
+                if c_imp > p_imp or (c_imp == p_imp and float(req.get("expected_level", 0.7)) > float(prev.get("expected_level", 0.7))):
+                    deduped_reqs[idx] = req
+            else:
+                seen_req_cids[canon_id] = len(deduped_reqs)
+                deduped_reqs.append(req)
+
+        for req in deduped_reqs:
             s_name = req["skill_name"]
             canon_id = (req.get("canonical_id") or _normalize_cid(s_name)).strip().lower()
             if taxonomy_service.get_skill(canon_id) is not None:
@@ -346,9 +368,9 @@ class ScoringEngine:
             s_crit_reasons = ["CRITICAL_SET_EMPTY"]
 
         # Dimension 3: S_semantic
-        if job_requirements and cand_skill_names:
+        if deduped_reqs and cand_skill_names:
             if job_embedding is None:
-                job_desc_sample = " ".join([r["skill_name"] for r in job_requirements])
+                job_desc_sample = " ".join([r["skill_name"] for r in deduped_reqs])
                 job_embedding = get_text_embedding(job_desc_sample)
             cand_profile_text = " ".join(sorted(cand_skill_names))
             cand_profile_emb = get_text_embedding(cand_profile_text)
@@ -446,8 +468,8 @@ class ScoringEngine:
         ext_q = float(extraction_quality) if extraction_quality is not None else (
             sum(confs) / len(confs) if confs else 0.0
         )
-        req_map_q = (mapped_reqs_count / len(job_requirements)) if job_requirements else 0.0
-        ev_cov_q = (evidence_covered_reqs_count / len(job_requirements)) if job_requirements else 0.0
+        req_map_q = (mapped_reqs_count / len(deduped_reqs)) if deduped_reqs else 0.0
+        ev_cov_q = (evidence_covered_reqs_count / len(deduped_reqs)) if deduped_reqs else 0.0
         fresh_days = (market_data or {}).get("freshness_days")
         if not market_available:
             mkt_fresh_q = 0.0

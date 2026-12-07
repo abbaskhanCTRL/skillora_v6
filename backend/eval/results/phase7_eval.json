@@ -1,7 +1,7 @@
 {
   "evaluation_name": "E14_Institutional_Career_Intelligence_And_Workforce_Analytics",
-  "evaluated_at": "2026-11-13T10:14:55Z",
-  "duration_seconds": 3.038,
+  "evaluated_at": "2026-11-13T11:14:59Z",
+  "duration_seconds": 2.342,
   "overall_status": "PASSED",
   "invariants_passed": true,
   "metrics": {

@@ -112,6 +112,58 @@ class MarketTrend(Base):
     snapshot_id = Column(String(64), nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utc_now)
 
+
+class CareerRole(Base):
+    __tablename__ = "career_roles"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    title = Column(String(150), nullable=False, unique=True, index=True)
+    normalized_title = Column(String(150), nullable=False, index=True)
+    slug = Column(String(150), nullable=False, unique=True, index=True)
+    industry = Column(String(100), nullable=False, index=True)
+    domain = Column(String(100), nullable=False, index=True)
+    role_family = Column(String(100), nullable=False, index=True)
+    specialization = Column(String(100), nullable=True)
+    experience_level = Column(String(50), default="Mid-Level")
+    description = Column(Text, nullable=True)
+    source = Column(String(50), default="Skillora Curated")
+    source_code = Column(String(50), nullable=True)
+    region = Column(String(50), default="Global")
+    is_active = Column(Boolean, default=True, index=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now)
+
+    aliases = relationship("CareerRoleAlias", back_populates="role", cascade="all, delete-orphan", lazy="selectin")
+    requirements = relationship("CareerRoleRequirement", back_populates="role", cascade="all, delete-orphan", lazy="selectin")
+
+
+class CareerRoleAlias(Base):
+    __tablename__ = "career_role_aliases"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    role_id = Column(String(64), ForeignKey("career_roles.id", ondelete="CASCADE"), nullable=False, index=True)
+    alias_title = Column(String(150), nullable=False, index=True)
+    normalized_alias = Column(String(150), nullable=False, index=True)
+    region = Column(String(50), default="Global")
+    is_primary = Column(Boolean, default=False)
+
+    role = relationship("CareerRole", back_populates="aliases")
+
+
+class CareerRoleRequirement(Base):
+    __tablename__ = "career_role_requirements"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    role_id = Column(String(64), ForeignKey("career_roles.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill_name = Column(String(100), nullable=False, index=True)
+    canonical_skill_id = Column(String(100), nullable=True, index=True)
+    importance = Column(String(30), default="required")
+    expected_level = Column(Float, default=0.70)
+    min_years = Column(Float, nullable=True)
+    weight = Column(Float, default=1.0)
+
+    role = relationship("CareerRole", back_populates="requirements")
+
 class Job(Base):
     __tablename__ = "jobs"
     __table_args__ = (

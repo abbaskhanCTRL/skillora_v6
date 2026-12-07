@@ -27,6 +27,21 @@ async def get_gaps(
     latest_analysis = res.scalars().first()
 
     if latest_analysis and latest_analysis.gaps:
+        def _classify_criticality(g) -> str:
+            if g.is_critical:
+                return "Critical"
+            imp = (g.importance or "").lower()
+            if imp == "optional":
+                return "Optional"
+            if imp == "preferred":
+                return "Moderate"
+            p = float(g.priority or 0.0)
+            if p >= 0.7:
+                return "High"
+            if p >= 0.4:
+                return "Moderate"
+            return "Low"
+
         gaps_list = [
             {
                 "name": g.skill_name,
@@ -34,9 +49,9 @@ async def get_gaps(
                 "required": round(g.required_level * 100 if g.required_level <= 1.0 else g.required_level),
                 "category": "Technical",
                 "evidence": g.evidence_snippet or "Identified gap",
-                "criticality": "Critical" if g.is_critical else "High",
+                "criticality": _classify_criticality(g),
                 "reason_code": g.reason_code,
-                "explanation": f"Gap size of {g.gap_size} against required target level",
+                "explanation": f"Gap size of {round(g.gap_size * 100 if g.gap_size <= 1.0 else g.gap_size)}% against required target level",
                 "status": g.status,
             }
             for g in latest_analysis.gaps

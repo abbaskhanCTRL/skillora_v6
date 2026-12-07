@@ -3,7 +3,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select, text, func
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, get_optional_current_user
@@ -516,6 +516,79 @@ async def compare_jobs(
 
     out.sort(key=lambda item: (item["compatibility_score"] is not None, item["compatibility_score"] or -1.0), reverse=True)
     return out
+
+
+@router.get("/roles")
+async def list_career_roles(
+    q: Optional[str] = None,
+    limit: int = 50,
+    user: Optional[User] = Depends(get_optional_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """
+    Returns curated and active career target roles with database counts,
+    representative active job postings, and categories.
+    """
+    curated_templates = [
+        {"title": "Data Engineer", "category": "Data & Analytics"},
+        {"title": "Senior Data Engineer", "category": "Data & Analytics"},
+        {"title": "Machine Learning Engineer", "category": "AI & ML"},
+        {"title": "Senior ML Engineer", "category": "AI & ML"},
+        {"title": "Full Stack Engineer", "category": "Engineering"},
+        {"title": "Senior React Full-stack Developer", "category": "Frontend & Full Stack"},
+        {"title": "Backend Engineer", "category": "Engineering"},
+        {"title": "Senior Backend Engineer", "category": "Engineering"},
+        {"title": "DevOps & Cloud Engineer", "category": "DevOps & Infrastructure"},
+        {"title": "Cloud Solutions Architect", "category": "Cloud Architecture"},
+        {"title": "AI Trainer - Video Annotation", "category": "AI Operations"},
+        {"title": "Data Scientist", "category": "Data Science"},
+        {"title": "Python Developer", "category": "Software Engineering"},
+    ]
+
+    roles_map: Dict[str, Dict[str, Any]] = {}
+    for tmpl in curated_templates:
+        roles_map[tmpl["title"]] = {
+            "title": tmpl["title"],
+            "category": tmpl["category"],
+            "job_count": 0,
+            "representative_job_id": None,
+            "company": "Skillora Curated",
+        }
+
+    stmt = select(Job.title, Job.company, Job.id).where(Job.is_public == True)
+    if q and q.strip():
+        stmt = stmt.where(Job.title.ilike(f"%{q.strip()}%"))
+    stmt = stmt.limit(150)
+    rows = (await db.execute(stmt)).all()
+
+    for row in rows:
+        title = row[0]
+        comp = row[1]
+        jid = str(row[2])
+        if title not in roles_map:
+            roles_map[title] = {
+                "title": title,
+                "category": "Market Role",
+                "job_count": 1,
+                "representative_job_id": jid,
+                "company": comp,
+            }
+        else:
+            roles_map[title]["job_count"] += 1
+            if not roles_map[title]["representative_job_id"]:
+                roles_map[title]["representative_job_id"] = jid
+                roles_map[title]["company"] = comp
+
+    roles_list = list(roles_map.values())
+    if q and q.strip():
+        q_lower = q.strip().lower()
+        roles_list = [r for r in roles_list if q_lower in r["title"].lower() or q_lower in r["category"].lower()]
+
+    roles_list.sort(key=lambda r: (-r["job_count"], r["title"]))
+    return {
+        "count": len(roles_list),
+        "roles": roles_list[:limit],
+    }
 
 
 @router.get("")

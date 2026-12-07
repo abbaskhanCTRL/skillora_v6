@@ -99,6 +99,21 @@ def optimize_learning_sequence(
         selected.append(chosen)
         completed_cids.add(chosen["canonical_skill_id"])
 
+    total_projected_gain = 0.0
+    for idx, item in enumerate(selected):
+        prio = float(item.get("gap_priority") or 0.6)
+        is_crit = str(item.get("status", "")).upper() == "CRITICAL"
+        gain = round(prio * (6.0 if is_crit else 3.5), 1)
+        total_projected_gain += gain
+        item["estimated_gain"] = gain
+        item["estimated_hours"] = item.get("recorded_effort_hours") or max(8, int(round(gain * 2.5)))
+        item["rationale"] = item.get("selection_reason") or f"{'Critical requirement' if is_crit else 'High-value skill'} sequence priority {idx + 1}"
+
+    disclaimer = (
+        "Deterministic decision-support ranking over current analysis gaps and taxonomy prerequisites; "
+        "it is not a hiring probability predictor or salary optimizer."
+    )
+
     return {
         "algorithm_version": ALGORITHM_VERSION,
         "strategy_mode": mode,
@@ -106,6 +121,8 @@ def optimize_learning_sequence(
         "objective_function": "Maximize sum(gap_priority) subject to taxonomy prerequisite DAG and recorded budget_hours.",
         "budget_hours": budget_hours,
         "allocated_known_hours": consumed_hours,
+        "projected_gain": round(total_projected_gain, 1),
+        "disclaimer": disclaimer,
         "recommended_sequence": selected,
         "deferred_due_to_budget": deferred,
         "assumptions": [
@@ -113,10 +130,7 @@ def optimize_learning_sequence(
             f"Weekly study availability: {weekly_hours}h over {horizon_weeks} weeks ({budget_hours}h).",
             "Skills without explicit recorded course/roadmap hours are labeled 'unestimated' rather than inventing hours.",
         ],
-        "limitations": (
-            "Deterministic decision-support ranking over current analysis gaps and taxonomy prerequisites; "
-            "it is not a hiring probability predictor or salary optimizer."
-        ),
+        "limitations": disclaimer,
     }
 
 

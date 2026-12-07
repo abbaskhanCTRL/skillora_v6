@@ -311,7 +311,7 @@ function Copilot() {
                       (pending ? "…" : "No response was returned.")}
                   </p>
                   {message.structuredResponse && (
-                    <div style={{ display: "grid", gap: "0.35rem", marginTop: "0.5rem", fontSize: "0.84rem" }}>
+                    <div className="text-secondary" style={{ display: "grid", gap: "0.35rem", marginTop: "0.5rem" }}>
                       {(message.structuredResponse.stored_facts?.length ?? 0) > 0 && (
                         <div>
                           <strong>Stored facts:</strong>{" "}

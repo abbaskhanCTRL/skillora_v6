@@ -339,7 +339,7 @@ class CurriculumService:
             if c_id not in market_skills:
                 market_skills[c_id] = {
                     "canonical_skill_id": c_id,
-                    "skill_name": canon["name"] if canon else skill_id,
+                    "skill_name": canon["name"] if canon else canonical_id,
                     "category": canon["category"] if canon else "general",
                     "posting_frequency_count": freq,
                     "posting_frequency_pct": freq_pct,

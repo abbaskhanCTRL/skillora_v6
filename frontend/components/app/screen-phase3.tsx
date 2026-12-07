@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   FolderKanban,
   Play,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { GlassEffect } from "@/components/ui/glass-effect";
 import { Metric } from "@/components/app/screen-shared";
@@ -731,13 +733,13 @@ export function PassportScreen() {
                 <p style={{ opacity: 0.85 }}>
                   {passport.identity.headline || "No headline set"}
                 </p>
-                <p style={{ fontSize: "0.88rem", opacity: 0.78 }}>
+                <p className="text-secondary opacity-80">
                   Experience:{" "}
                   {passport.identity.experience_years ?? "Not specified"} yrs (
                   {passport.identity.experience_years_source || "unknown"})
                 </p>
                 {passport.target_roles?.target_role && (
-                  <p style={{ fontSize: "0.88rem", opacity: 0.85 }}>
+                  <p className="text-secondary opacity-85">
                     Target role: {passport.target_roles.target_role}
                   </p>
                 )}
@@ -809,7 +811,7 @@ export function PassportScreen() {
   );
 }
 
-type ConfirmedSkillRecord = {
+export type ConfirmedSkillRecord = {
   canonical_skill_id?: string | null;
   skill_name: string;
   proficiency?: number | null;
@@ -817,7 +819,7 @@ type ConfirmedSkillRecord = {
   notes?: string | null;
 };
 
-type CandidateProfilePayload = {
+export type CandidateProfilePayload = {
   id: string;
   display_name?: string | null;
   headline?: string | null;
@@ -851,9 +853,12 @@ type ProfileHistoryItem = {
 
 export function CandidateProfilePanel({
   onResumeSelected,
+  onConfirmedSkillsChanged,
 }: {
   onResumeSelected?: (resumeId: string) => void;
+  onConfirmedSkillsChanged?: (skills: ConfirmedSkillRecord[]) => void;
 }) {
+  const queryClient = useQueryClient();
   const [profile, setProfile] = useState<CandidateProfilePayload | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [headline, setHeadline] = useState("");
@@ -869,6 +874,25 @@ export function CandidateProfilePanel({
   const [errorMsg, setErrorMsg] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyItems, setHistoryItems] = useState<ProfileHistoryItem[]>([]);
+  const [availableRoles, setAvailableRoles] = useState<Array<{ title: string; category?: string }>>([]);
+  const [analyzingRole, setAnalyzingRole] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ roles: Array<{ title: string; category?: string }> }>("/jobs/roles")
+      .then((data) => {
+        if (active && data?.roles) setAvailableRoles(data.roles);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const onConfirmedRef = useRef(onConfirmedSkillsChanged);
+  useEffect(() => {
+    onConfirmedRef.current = onConfirmedSkillsChanged;
+  }, [onConfirmedSkillsChanged]);
 
   const hydrate = useCallback((p: CandidateProfilePayload) => {
     setProfile(p);
@@ -882,7 +906,9 @@ export function CandidateProfilePanel({
         : "",
     );
     setSelectedResumeId(p.selected_resume_id ?? "");
-    setConfirmedSkills(p.user_confirmed_skills ?? []);
+    const skillsList = p.user_confirmed_skills ?? [];
+    setConfirmedSkills(skillsList);
+    onConfirmedRef.current?.(skillsList);
   }, []);
 
   useEffect(() => {
@@ -910,6 +936,15 @@ export function CandidateProfilePanel({
     setErrorMsg("");
     setStatusMsg("");
     try {
+      const skillsToSave = (nextSkills ?? confirmedSkills).map((s) => ({
+        canonical_skill_id: s.canonical_skill_id ?? null,
+        skill_name: s.skill_name,
+        proficiency:
+          typeof s.proficiency === "number"
+            ? Math.max(0, Math.min(1, s.proficiency))
+            : 0.7,
+        source: "user_confirmed",
+      }));
       const payload = await apiRequest<CandidateProfilePayload>("/profile", {
         method: "PATCH",
         body: JSON.stringify({
@@ -926,15 +961,7 @@ export function CandidateProfilePanel({
               : null,
           selected_resume_id:
             (nextResumeId ?? selectedResumeId) || null,
-          user_confirmed_skills: (nextSkills ?? confirmedSkills).map((s) => ({
-            canonical_skill_id: s.canonical_skill_id ?? null,
-            skill_name: s.skill_name,
-            proficiency:
-              typeof s.proficiency === "number"
-                ? Math.max(0, Math.min(1, s.proficiency))
-                : 0.7,
-            source: "user_confirmed",
-          })),
+          user_confirmed_skills: skillsToSave,
         }),
       });
       hydrate(payload);
@@ -947,6 +974,8 @@ export function CandidateProfilePanel({
         }
         onResumeSelected?.(payload.selected_resume_id);
       }
+      onConfirmedSkillsChanged?.(payload.user_confirmed_skills ?? nextSkills ?? confirmedSkills);
+      await queryClient.invalidateQueries({ queryKey: ["skillora"] });
       setStatusMsg("Persistent candidate profile saved.");
     } catch (err) {
       setErrorMsg(
@@ -954,6 +983,26 @@ export function CandidateProfilePanel({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const runTargetRoleAnalysis = async () => {
+    if (!targetRole.trim()) return;
+    setAnalyzingRole(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      await saveProfile();
+      await apiRequest("/analyses/run", {
+        method: "POST",
+        body: JSON.stringify({ target_role: targetRole.trim() }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ["skillora"] });
+      setStatusMsg(`Analyzed target role "${targetRole.trim()}". Calculations, dashboard & What-If simulator synchronized.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Role analysis failed.");
+    } finally {
+      setAnalyzingRole(false);
     }
   };
 
@@ -1071,12 +1120,33 @@ export function CandidateProfilePanel({
         </label>
         <label style={{ display: "grid", gap: "0.3rem" }}>
           <span className="eyebrow">TARGET ROLE</span>
-          <input
-            className="input"
-            value={targetRole}
-            onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="e.g. Senior ML Engineer"
-          />
+          <div style={{ display: "flex", gap: "0.35rem" }}>
+            <input
+              className="input"
+              list="profile-target-roles-list"
+              value={targetRole}
+              onChange={(e) => setTargetRole(e.target.value)}
+              placeholder="e.g. Senior ML Engineer"
+              style={{ flex: 1 }}
+            />
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={analyzingRole || !targetRole.trim()}
+              title="Run 5-D analysis for this target role"
+              onClick={() => void runTargetRoleAnalysis()}
+            >
+              <Sparkles size={14} />
+              {analyzingRole ? "Analyzing…" : "Analyze"}
+            </button>
+          </div>
+          <datalist id="profile-target-roles-list">
+            {availableRoles.map((r) => (
+              <option key={r.title} value={r.title}>
+                {r.category ? `${r.title} (${r.category})` : r.title}
+              </option>
+            ))}
+          </datalist>
         </label>
         <label style={{ display: "grid", gap: "0.3rem" }}>
           <span className="eyebrow">EXPERIENCE (YEARS)</span>
@@ -1167,7 +1237,7 @@ export function CandidateProfilePanel({
               </span>
             ))
           ) : (
-            <span style={{ opacity: 0.72, fontSize: "0.88rem" }}>
+            <span className="text-secondary opacity-75">
               No user-confirmed skills added yet.
             </span>
           )}
@@ -1222,7 +1292,7 @@ export function CandidateProfilePanel({
           {historyItems.length ? (
             <ul style={{ paddingLeft: "1.1rem", marginTop: "0.4rem" }}>
               {historyItems.slice(0, 8).map((item, idx) => (
-                <li key={idx} style={{ fontSize: "0.86rem", opacity: 0.85 }}>
+                <li key={idx} className="text-secondary opacity-85">
                   <strong>{item.timestamp ?? item.created_at ?? "Update"}</strong>:{" "}
                   {item.summary ??
                     (item.changed_fields?.length
@@ -1232,7 +1302,7 @@ export function CandidateProfilePanel({
               ))}
             </ul>
           ) : (
-            <p style={{ opacity: 0.75, fontSize: "0.86rem" }}>
+            <p className="text-secondary opacity-75">
               No profile changes logged yet.
             </p>
           )}

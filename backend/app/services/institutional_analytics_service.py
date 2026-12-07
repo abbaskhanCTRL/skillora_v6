@@ -80,6 +80,57 @@ class InstitutionalAnalyticsService:
                 "message": f"Cohort has {n_eligible} consented candidates. Minimum {InstitutionalAnalyticsService.MIN_COHORT_ANALYTICS_SIZE} required to protect student privacy.",
             }
 
+        # 1b. Differencing Defense: Check for overlapping cohorts in this organization with small symmetric difference (< 5)
+        MIN_DIFFERENCING_MARGIN = 5
+        other_cohorts_stmt = select(InstitutionalCohort.id, InstitutionalCohort.name).where(
+            InstitutionalCohort.organization_id == org_id,
+            InstitutionalCohort.id != cohort_id,
+            InstitutionalCohort.status == "active",
+        )
+        other_cohorts_res = await db.execute(other_cohorts_stmt)
+        other_cohorts = other_cohorts_res.all()
+
+        current_set = set(consented_user_ids)
+        for other_id, other_name in other_cohorts:
+            other_stmt = (
+                select(CohortMembership.user_id)
+                .join(
+                    InstitutionalDataShare,
+                    and_(
+                        InstitutionalDataShare.candidate_id == CohortMembership.user_id,
+                        InstitutionalDataShare.organization_id == org_id,
+                        InstitutionalDataShare.status == "active",
+                    ),
+                )
+                .where(
+                    CohortMembership.cohort_id == other_id,
+                    CohortMembership.status == "active",
+                )
+                .distinct()
+            )
+            other_users = set((await db.execute(other_stmt)).scalars().all())
+            if other_users and current_set:
+                intersection_len = len(current_set & other_users)
+                diff_cur_other = len(current_set - other_users)
+                diff_other_cur = len(other_users - current_set)
+
+                if intersection_len > 0 and ((0 < diff_cur_other < MIN_DIFFERENCING_MARGIN) or (0 < diff_other_cur < MIN_DIFFERENCING_MARGIN)):
+                    sym_diff = min(d for d in [diff_cur_other, diff_other_cur] if d > 0)
+                    return {
+                        "cohort_id": cohort_id,
+                        "status": "differencing_risk_detected",
+                        "privacy_suppression": True,
+                        "reason": "COHORT_DIFFERENCING_RISK",
+                        "eligible_sample_size": n_eligible,
+                        "conflicting_cohort_id": other_id,
+                        "conflicting_cohort_name": other_name,
+                        "symmetric_difference": sym_diff,
+                        "minimum_required_difference": MIN_DIFFERENCING_MARGIN,
+                        "skills": [],
+                        "privacy_note": f"Differencing defense active: Cohort overlaps with '{other_name}' with a student difference of {sym_diff} (< {MIN_DIFFERENCING_MARGIN}). Minimum difference of {MIN_DIFFERENCING_MARGIN} required to prevent re-identification through differencing.",
+                        "message": f"Cohort analytics withheld: This cohort overlaps with '{other_name}' with a student difference of {sym_diff} (< {MIN_DIFFERENCING_MARGIN}). Cohorts must differ by at least {MIN_DIFFERENCING_MARGIN} students to prevent re-identification through differencing.",
+                    }
+
         # 2. Query skills held by consented students in this cohort
         skill_stmt = (
             select(

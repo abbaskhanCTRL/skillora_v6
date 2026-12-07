@@ -100,15 +100,15 @@ export function Phase6SimulatorTools({
 
       {optResult && (
         <div style={{ padding: "0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.1)" }}>
-          <span className="eyebrow">{optResult.algorithm_version} · PROJECTED +{optResult.projected_gain.toFixed(1)} PTS</span>
-          <ol style={{ paddingLeft: "1.15rem", margin: "0.45rem 0", fontSize: "0.85rem" }}>
-            {optResult.recommended_sequence.slice(0, 5).map((step) => (
+          <span className="eyebrow">{optResult.algorithm_version} · PROJECTED +{(Number(optResult.projected_gain) || 0).toFixed(1)} PTS</span>
+          <ol className="text-secondary pl-5 my-2">
+            {(optResult.recommended_sequence || []).slice(0, 5).map((step) => (
               <li key={step.skill_name}>
-                <strong>{step.skill_name}</strong> (+{step.estimated_gain.toFixed(1)} pts · {step.estimated_hours}h) — {step.rationale}
+                <strong>{step.skill_name}</strong> (+{(Number(step.estimated_gain) || 0).toFixed(1)} pts · {step.estimated_hours ?? 0}h) — {step.rationale || "Optimized step"}
               </li>
             ))}
           </ol>
-          <small style={{ opacity: 0.75 }}>{optResult.disclaimer}</small>
+          <small style={{ opacity: 0.75 }}>{optResult.disclaimer || optResult.limitations || ""}</small>
         </div>
       )}
 
@@ -118,7 +118,7 @@ export function Phase6SimulatorTools({
           <div style={{ display: "grid", gap: "0.4rem", marginTop: "0.45rem" }}>
             {compareData.map((s) => (
               <div key={String(s.id)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                <span style={{ fontSize: "0.85rem" }}>
+                <span className="text-secondary">
                   <strong>{String(s.name)}</strong>: {String(s.simulated_readiness ?? "—")}% (delta{" "}
                   {s.delta != null ? `${Number(s.delta) >= 0 ? "+" : ""}${Number(s.delta).toFixed(1)}` : "N/A"})
                 </span>
@@ -210,7 +210,7 @@ export function Phase6AgentCollaborationWidget({
         </div>
       </div>
       {collab.verification_summary.checks?.length ? (
-        <ul style={{ paddingLeft: "1.1rem", fontSize: "0.84rem", marginBottom: "0.7rem" }}>
+        <ul className="text-secondary pl-5 mb-3">
           {collab.verification_summary.checks.slice(0, 6).map((chk, idx) => (
             <li key={`${chk.name}-${idx}`}>
               [{chk.passed ? "PASS" : "WARN"}] {chk.name}

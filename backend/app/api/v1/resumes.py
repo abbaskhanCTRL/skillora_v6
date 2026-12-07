@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple, Union
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, text
+from sqlalchemy import select, text, or_
 from sqlalchemy.orm import selectinload
 from app.core.config import settings
 from app.core.database import get_db
@@ -849,10 +849,14 @@ async def update_proficiency(
     db: AsyncSession = Depends(get_db)
 ):
     stmt = select(CandidateSkill).where(
-        CandidateSkill.id == skill_id,
         CandidateSkill.resume_id == resume_id,
         CandidateSkill.user_id == user.id,
         CandidateSkill.tenant_id == user.tenant_id,
+        or_(
+            CandidateSkill.id == skill_id,
+            CandidateSkill.skill_name.ilike(skill_id),
+            CandidateSkill.canonical_id == skill_id,
+        ),
     )
     res = await db.execute(stmt)
     skill = res.scalars().first()
@@ -883,10 +887,13 @@ async def update_proficiency(
     await db.commit()
 
     readiness_delta = 0
+    new_readiness = round(old_readiness)
     try:
         new_analysis = await match_and_analyze_resume(resume_id, user.id, user.tenant_id, db)
         if new_analysis:
+            new_readiness = round(new_analysis.readiness_raw or 0.0)
             readiness_delta = round((new_analysis.readiness_raw or 0.0) - old_readiness)
+            await db.commit()
     except Exception as exc:
         logger.warning("reanalysis_proficiency_update_failed", error=str(exc))
 
@@ -897,6 +904,9 @@ async def update_proficiency(
         "self_proficiency": skill.self_proficiency,
         "version": 1,
         "readiness_delta": readiness_delta,
+        "overall_readiness": new_readiness,
+        "new_readiness": new_readiness,
+        "baseline_readiness": round(old_readiness),
     }
     return {"data": out, **out}
 
@@ -959,10 +969,13 @@ async def bulk_update_proficiencies(
     await db.commit()
 
     readiness_delta = 0
+    new_readiness = round(old_readiness)
     try:
         new_analysis = await match_and_analyze_resume(resume_id, user.id, user.tenant_id, db)
         if new_analysis:
+            new_readiness = round(new_analysis.readiness_raw or 0.0)
             readiness_delta = round((new_analysis.readiness_raw or 0.0) - old_readiness)
+            await db.commit()
     except Exception as exc:
         logger.warning("reanalysis_bulk_proficiency_update_failed", error=str(exc))
 
@@ -971,6 +984,9 @@ async def bulk_update_proficiencies(
         "updated": updated,
         "updated_count": updated,
         "readiness_delta": readiness_delta,
+        "overall_readiness": new_readiness,
+        "new_readiness": new_readiness,
+        "baseline_readiness": round(old_readiness),
     }
     return {"data": out, **out}
 

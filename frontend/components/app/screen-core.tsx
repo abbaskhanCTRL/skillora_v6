@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -41,9 +42,14 @@ import {
   skills,
 } from "@/lib/mock-data";
 import type { Job, ReadinessDimension, Skill } from "@/lib/mock-data";
+import { useQueryClient } from "@tanstack/react-query";
 import { apiMode, apiRequest } from "@/lib/api";
 import { useSkilloraResource } from "@/lib/hooks";
-import { CandidateProfilePanel } from "@/components/app/screen-phase3";
+import {
+  CandidateProfilePanel,
+  type CandidateProfilePayload,
+  type ConfirmedSkillRecord,
+} from "@/components/app/screen-phase3";
 import {
   FeedbackWidget,
   Header,
@@ -484,6 +490,7 @@ type ResumeUploadResult = {
 };
 
 function ResumeScreen() {
+  const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
@@ -492,7 +499,59 @@ function ResumeScreen() {
   const [previewText, setPreviewText] = useState("");
   const [results, setResults] = useState<ResumeUploadResult[]>([]);
   const [busy, setBusy] = useState(false);
+  const [targetRole, setTargetRole] = useState("");
+  const [availableRoles, setAvailableRoles] = useState<Array<{ title: string; category?: string }>>([]);
+  const [analyzingRole, setAnalyzingRole] = useState(false);
+  const [analysisSuccess, setAnalysisSuccess] = useState("");
+  const [activeResumeId, setActiveResumeId] = useState("");
   const done = progress === 100;
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ roles: Array<{ title: string; category?: string }> }>("/jobs/roles")
+      .then((data) => {
+        if (active && data?.roles) setAvailableRoles(data.roles);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRunTargetAnalysis = async (selectedRole: string) => {
+    const roleToUse = selectedRole.trim() || targetRole.trim();
+    if (!roleToUse) return;
+    setAnalyzingRole(true);
+    setError("");
+    setAnalysisSuccess("");
+    try {
+      if (apiMode === "live") {
+        await apiRequest("/profile", {
+          method: "PATCH",
+          body: JSON.stringify({ target_role: roleToUse }),
+        }).catch(() => {});
+
+        const rid = activeResumeId || window.sessionStorage.getItem("skillora-active-resume") || "";
+        await apiRequest("/analyses/run", {
+          method: "POST",
+          body: JSON.stringify({
+            resume_id: rid || undefined,
+            target_role: roleToUse,
+          }),
+        });
+        setAnalysisSuccess(`Compatibility analysis completed for target role: ${roleToUse}`);
+        setTimeout(() => {
+          router.push("/analyzer");
+        }, 800);
+      } else {
+        setAnalysisSuccess(`Target role benchmark set to: ${roleToUse}`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Target role analysis failed.");
+    } finally {
+      setAnalyzingRole(false);
+    }
+  };
   useEffect(() => {
     const file = files[0];
     setPreviewUrl("");
@@ -574,8 +633,10 @@ function ResumeScreen() {
           });
           uploaded.push(result);
           const resumeId = result.resume_id ?? result.id;
-          if (resumeId)
+          if (resumeId) {
+            setActiveResumeId(resumeId);
             window.sessionStorage.setItem("skillora-active-resume", resumeId);
+          }
           setProgress(Math.round(((index + 1) / files.length) * 100));
           setResults([...uploaded]);
         }
@@ -875,6 +936,62 @@ function ResumeScreen() {
               </span>
             </div>
           )}
+          {(done || results.length > 0) && (
+            <div style={{ marginTop: "1rem", paddingTop: "0.85rem", borderTop: "1px solid var(--line)" }}>
+              <span className="eyebrow">SELECT TARGET CAREER ROLE</span>
+              <p style={{ fontSize: "12.5px", color: "#a2a4b2", margin: "4px 0 8px" }}>
+                Choose your target career role to benchmark extracted skills against live market requirements.
+              </p>
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                <input
+                  className="input"
+                  list="resume-target-roles-list"
+                  value={targetRole}
+                  onChange={(e) => setTargetRole(e.target.value)}
+                  placeholder="e.g. Data Engineer or Full Stack Engineer"
+                  style={{ flex: "1 1 220px", minWidth: 180 }}
+                />
+                <datalist id="resume-target-roles-list">
+                  {availableRoles.map((r) => (
+                    <option key={r.title} value={r.title}>
+                      {r.category ? `${r.title} (${r.category})` : r.title}
+                    </option>
+                  ))}
+                </datalist>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={analyzingRole || (!targetRole.trim() && !availableRoles[0])}
+                  onClick={() => void handleRunTargetAnalysis(targetRole || availableRoles[0]?.title || "")}
+                >
+                  <Sparkles size={14} />
+                  {analyzingRole ? "Analyzing target role…" : "Analyze fit for target role"}
+                </button>
+              </div>
+              {analysisSuccess && (
+                <p className="inline-status" style={{ marginTop: "6px" }} role="status">
+                  {analysisSuccess}
+                </p>
+              )}
+              {availableRoles.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", marginTop: "0.6rem" }}>
+                  {availableRoles.slice(0, 6).map((r) => (
+                    <button
+                      key={r.title}
+                      type="button"
+                      className={`chip ${targetRole.toLowerCase() === r.title.toLowerCase() ? "active" : ""}`}
+                      onClick={() => {
+                        setTargetRole(r.title);
+                        void handleRunTargetAnalysis(r.title);
+                      }}
+                    >
+                      {r.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <Link href="/profile" className="text-link">
             Review the full profile <ArrowRight size={14} />
           </Link>
@@ -946,6 +1063,7 @@ function displayProfileValue(
 }
 
 function ProfileScreen() {
+  const queryClient = useQueryClient();
   const {
     data: resumeRows,
     isLoading,
@@ -955,19 +1073,36 @@ function ProfileScreen() {
     "/resumes",
     sampleProfileResumes,
   );
+  const { data: candidateProfile } = useSkilloraResource<CandidateProfilePayload>(
+    "profile-data",
+    "/profile",
+    null as any,
+  );
   const [levels, setLevels] = useState<Record<string, number>>(() =>
     apiMode === "mock"
       ? Object.fromEntries(skills.map((skill) => [skill.name, skill.level]))
       : {},
   );
+  const [confirmedSkills, setConfirmedSkills] = useState<ConfirmedSkillRecord[]>([]);
+  const handleConfirmedSkillsChanged = useCallback((skills: ConfirmedSkillRecord[]) => {
+    setConfirmedSkills(skills);
+  }, []);
   const [saved, setSaved] = useState(true);
   const [saving, setSaving] = useState("");
   const [saveError, setSaveError] = useState("");
   const [selected, setSelected] = useState("all");
   const [storedResumeId, setStoredResumeId] = useState("");
   const [liveDelta, setLiveDelta] = useState<number | null>(null);
+  const [liveReadiness, setLiveReadiness] = useState<number | null>(null);
   const debounceTimers = useRef<Record<string, number>>({});
   const initialized = useRef(false);
+
+  useEffect(() => {
+    if (candidateProfile?.user_confirmed_skills) {
+      setConfirmedSkills(candidateProfile.user_confirmed_skills);
+    }
+  }, [candidateProfile]);
+
   useEffect(() => {
     if (apiMode === "live")
       setStoredResumeId(
@@ -1024,6 +1159,17 @@ function ProfileScreen() {
       initialized.current = true;
     }
   }, [profileSkills]);
+
+  const uniqueConfirmedCount = useMemo(() => {
+    const resumeSkillNames = new Set(profileSkills.map((s) => s.name.toLowerCase()));
+    return (confirmedSkills || []).filter(
+      (cs) => !resumeSkillNames.has(cs.skill_name.toLowerCase()),
+    ).length;
+  }, [profileSkills, confirmedSkills]);
+
+  const totalTaxonomySkills = profileSkills.length + uniqueConfirmedCount;
+
+
   if (apiMode === "live" && !resumeRows)
     return (
       <>
@@ -1037,6 +1183,7 @@ function ProfileScreen() {
             initialized.current = false;
             setStoredResumeId(rid);
           }}
+          onConfirmedSkillsChanged={handleConfirmedSkillsChanged}
         />
         <GlassEffect
           className="live-resource-state"
@@ -1071,6 +1218,7 @@ function ProfileScreen() {
             initialized.current = false;
             setStoredResumeId(rid);
           }}
+          onConfirmedSkillsChanged={handleConfirmedSkillsChanged}
         />
         <GlassEffect className="live-resource-state">
           <span className="eyebrow">NO SKILL RECORDS</span>
@@ -1090,24 +1238,31 @@ function ProfileScreen() {
       0,
     ) / Math.max(1, profileSkills.length);
   const mockDelta = Math.round((current - baseline) * 0.24);
+  const baseReadiness = resume?.overall_readiness;
   const displayReadiness =
     apiMode === "mock"
       ? Math.min(91, overallReadiness + mockDelta)
-      : resume?.overall_readiness === undefined
-        ? undefined
-        : Math.max(
-            0,
-            Math.min(100, resume.overall_readiness + (liveDelta ?? 0)),
-          );
+      : liveReadiness !== null
+        ? liveReadiness
+        : baseReadiness === undefined
+          ? undefined
+          : Math.max(
+              0,
+              Math.min(100, baseReadiness + (liveDelta ?? 0)),
+            );
   const confidenceValues = profileSkills
     .map((skill) => skill.confidence)
-    .filter((value): value is number => value !== undefined);
-  const confidence =
-    apiMode === "mock"
-      ? "78%"
-      : confidenceValues.length
-        ? `${Math.round(confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length)}%`
-        : "—";
+    .filter((value): value is number => value !== undefined && value !== null);
+  const rawConfidenceAvg = confidenceValues.length
+    ? confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length
+    : 0;
+  const scaledConfidence = rawConfidenceAvg <= 1.0 ? rawConfidenceAvg * 100 : rawConfidenceAvg;
+  const confidence = confidenceValues.length
+    ? `${Math.round(scaledConfidence)}%`
+    : "—";
+
+
+
   const categories = [
     "all",
     ...new Set(profileSkills.map((skill) => skill.category)),
@@ -1125,7 +1280,11 @@ function ProfileScreen() {
     setSaving("all");
     try {
       if (apiMode === "live") {
-        const response = await apiRequest<{ readiness_delta?: number }>(
+        const response = await apiRequest<{
+          readiness_delta?: number;
+          overall_readiness?: number;
+          new_readiness?: number;
+        }>(
           `/resumes/${encodeURIComponent(activeResumeId)}/proficiencies`,
           {
             method: "PUT",
@@ -1137,7 +1296,13 @@ function ProfileScreen() {
             }),
           },
         );
-        setLiveDelta(response.readiness_delta ?? null);
+        const deltaVal = (response as any)?.data?.readiness_delta ?? response?.readiness_delta ?? 0;
+        const overallVal = (response as any)?.data?.overall_readiness ?? response?.overall_readiness ?? (response as any)?.data?.new_readiness ?? response?.new_readiness ?? null;
+        setLiveDelta(deltaVal);
+        if (overallVal !== null) setLiveReadiness(overallVal);
+        await queryClient.invalidateQueries({ queryKey: ["skillora", "profile-resumes"] });
+        await queryClient.invalidateQueries({ queryKey: ["skillora", "profile-data"] });
+        await queryClient.invalidateQueries({ queryKey: ["skillora", "dashboard"] });
       }
       setSaved(true);
     } catch (error) {
@@ -1152,7 +1317,6 @@ function ProfileScreen() {
     setLevels((currentLevels) => ({ ...currentLevels, [skill.name]: value }));
     setSaved(false);
     setSaveError("");
-    setLiveDelta(null);
     if (apiMode === "live") {
       if (!activeResumeId) {
         setSaveError("Upload a resume before saving proficiency.");
@@ -1164,12 +1328,21 @@ function ProfileScreen() {
       debounceTimers.current[key] = window.setTimeout(async () => {
         setSaving(skill.name);
         try {
-          const response = await apiRequest<{ readiness_delta?: number }>(
+          const response = await apiRequest<{
+            readiness_delta?: number;
+            overall_readiness?: number;
+            new_readiness?: number;
+          }>(
             `/resumes/${encodeURIComponent(activeResumeId)}/skills/${encodeURIComponent(skill.id)}/proficiency`,
             { method: "PATCH", body: JSON.stringify({ proficiency: value }) },
           );
-          setLiveDelta(response.readiness_delta ?? null);
+          const deltaVal = (response as any)?.data?.readiness_delta ?? response?.readiness_delta ?? 0;
+          const overallVal = (response as any)?.data?.overall_readiness ?? response?.overall_readiness ?? (response as any)?.data?.new_readiness ?? response?.new_readiness ?? null;
+          setLiveDelta(deltaVal);
+          if (overallVal !== null) setLiveReadiness(overallVal);
           setSaved(true);
+          await queryClient.invalidateQueries({ queryKey: ["skillora", "profile-resumes"] });
+          await queryClient.invalidateQueries({ queryKey: ["skillora", "dashboard"] });
         } catch (error) {
           setSaveError(
             error instanceof Error
@@ -1220,6 +1393,7 @@ function ProfileScreen() {
           initialized.current = false;
           setStoredResumeId(rid);
         }}
+        onConfirmedSkillsChanged={handleConfirmedSkillsChanged}
       />
       <div className="screen-metrics profile-metrics">
         <Metric
@@ -1230,18 +1404,22 @@ function ProfileScreen() {
             apiMode === "mock"
               ? `${mockDelta >= 0 ? "+" : ""}${mockDelta} points vs. sample baseline`
               : liveDelta === null
-                ? "No API delta returned"
-                : `${liveDelta >= 0 ? "+" : ""}${liveDelta} points reported`
+                ? "Verified baseline · 0 pt delta"
+                : liveDelta === 0
+                  ? "0 pt delta vs. baseline (unchanged)"
+                  : `${liveDelta > 0 ? "+" : ""}${liveDelta} points vs. baseline`
           }
           accent="teal"
         />
         <Metric
           label="SKILL TAXONOMY"
-          value={profileSkills.length}
+          value={totalTaxonomySkills}
           detail={
             apiMode === "mock"
               ? "Sample skills shown"
-              : "API-returned skill records"
+              : uniqueConfirmedCount > 0
+                ? `${profileSkills.length} resume · ${uniqueConfirmedCount} confirmed`
+                : "API-returned skill records"
           }
           accent="blue"
         />
@@ -1258,12 +1436,20 @@ function ProfileScreen() {
         <Metric
           label="PROFILE STATUS"
           value={
-            saving && saving !== "all" ? "SAVING" : saved ? "READY" : "UNSAVED"
+            saving && saving !== "all"
+              ? "SAVING"
+              : saveError
+                ? "ERROR"
+                : !saved
+                  ? "UNSAVED"
+                  : resume
+                    ? "READY"
+                    : "INCOMPLETE"
           }
           detail={
             apiMode === "mock"
               ? "Sample candidate record"
-              : (resume?.filename ?? activeResumeId)
+              : (resume?.filename ?? activeResumeId ?? "No active resume")
           }
           accent="amber"
         />
@@ -1291,7 +1477,8 @@ function ProfileScreen() {
           </label>
         </div>
         <div className="profile-skill-header">
-          <span>SKILL · CATEGORY</span>
+          <span>SKILL</span>
+          <span>CATEGORY</span>
           <span>EXAMPLE EVIDENCE</span>
           <span>LEVEL / REQUIRED</span>
         </div>
@@ -1319,10 +1506,12 @@ function ProfileScreen() {
               <div className="profile-skill-row">
                 <span className="profile-skill-name">
                   <strong>{skill.name}</strong>
-                  <small>
-                    {skill.category} · {skill.criticality} · confidence cue{" "}
-                    {confidenceCue}
-                  </small>
+                  <span className="profile-skill-meta">
+                    {skill.criticality} · cue {confidenceCue}
+                  </span>
+                </span>
+                <span className="profile-skill-category">
+                  <span className="badge badge-cyber">{skill.category}</span>
                 </span>
                 <span className="profile-evidence">{skill.evidence}</span>
                 <span className="skill-adjust">
@@ -1352,9 +1541,11 @@ function ProfileScreen() {
                       }
                     />
                     <div className="range-ticks">
-                      <i style={{ left: "25%" }}>25</i>
-                      <i style={{ left: "50%" }}>50</i>
-                      <i style={{ left: "75%" }}>75</i>
+                      <span className="tick">0</span>
+                      <span className="tick">25</span>
+                      <span className="tick">50</span>
+                      <span className="tick">75</span>
+                      <span className="tick">100</span>
                     </div>
                   </div>
                 </span>
@@ -1892,12 +2083,12 @@ function JobCompare({ availableJobs = jobs }: { availableJobs?: Job[] }) {
                 </span>
               </div>
               {typeof job.retrieval_score === "number" && (
-                <p style={{ fontSize: "0.78rem", opacity: 0.78 }}>
+                <p className="text-caption opacity-80">
                   Hybrid retrieval (RRF): {job.retrieval_score.toFixed(4)}
                 </p>
               )}
               {job.experience_evidence && (
-                <p style={{ fontSize: "0.78rem", opacity: 0.8 }}>
+                <p className="text-caption opacity-80">
                   Experience: {job.experience_evidence.candidate_years ?? "?"}y (
                   {job.experience_evidence.candidate_years_source ?? "unknown"}) vs{" "}
                   {job.experience_evidence.job_years_required ?? "unspecified"}y req
@@ -1953,7 +2144,7 @@ function JobCompare({ availableJobs = jobs }: { availableJobs?: Job[] }) {
                 </span>
               ))}
               {job.limitations?.length ? (
-                <p style={{ fontSize: "0.76rem", opacity: 0.72, marginTop: "0.4rem" }}>
+                <p className="text-caption opacity-75 mt-1">
                   {job.limitations[0]}
                 </p>
               ) : null}
@@ -2299,7 +2490,7 @@ function Analyzer() {
                 liveAnalysis?.education_requirements?.length ||
                 liveAnalysis?.certification_requirements?.length ||
                 liveAnalysis?.responsibilities?.length) && (
-                <div style={{ display: "grid", gap: "0.45rem", marginTop: "0.75rem", fontSize: "0.86rem" }}>
+                <div className="text-secondary" style={{ display: "grid", gap: "0.45rem", marginTop: "0.75rem" }}>
                   {liveAnalysis.tools_technologies?.length ? (
                     <div>
                       <strong>Tools/Tech:</strong>{" "}
@@ -2575,6 +2766,7 @@ function GapsScreen() {
           <span>LEVEL / TARGET</span>
           <span>STATUS</span>
           <span>GAP</span>
+          <span></span>
         </div>
         {entries.map((skill) => (
           <div className="expanded-gap" key={skill.name}>

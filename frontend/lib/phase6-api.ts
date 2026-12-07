@@ -107,14 +107,15 @@ export type ScenarioOptimizerResult = {
   projected_readiness?: number | null;
   projected_gain: number;
   recommended_sequence: Array<{
-    order: number;
+    order?: number;
     skill_name: string;
-    estimated_hours: number;
-    estimated_gain: number;
-    rationale: string;
-    prerequisites_satisfied: boolean;
+    estimated_hours?: number;
+    estimated_gain?: number;
+    rationale?: string;
+    prerequisites_satisfied?: boolean;
   }>;
   disclaimer: string;
+  limitations?: string;
 };
 
 export type LearningResourceItem = {

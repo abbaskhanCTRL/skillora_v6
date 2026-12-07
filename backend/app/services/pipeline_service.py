@@ -10,6 +10,7 @@ from app.core.lineage import get_model_lineage_snapshot
 from app.models.models import (
     Resume,
     CandidateSkill,
+    CandidateProfile,
     Job,
     JobRequirement,
     Analysis,
@@ -77,6 +78,27 @@ async def match_and_analyze_resume(
 
     # 2. Identify target real job from Data Kit
     chosen_job_id = target_job_id
+    cand_prof = None
+    if not chosen_job_id:
+        stmt_prof = select(CandidateProfile).where(CandidateProfile.user_id == user_id)
+        res_prof = await db.execute(stmt_prof)
+        cand_prof = res_prof.scalar_one_or_none()
+        if cand_prof and cand_prof.target_role:
+            role_kw = cand_prof.target_role.strip()
+            stmt_tj = (
+                select(Job.id)
+                .where(
+                    (Job.tenant_id == tenant_id) | (Job.is_public == True),
+                    Job.title.ilike(f"%{role_kw}%"),
+                )
+                .order_by(Job.created_at.desc())
+                .limit(1)
+            )
+            res_tj = await db.execute(stmt_tj)
+            matched_tj_id = res_tj.scalar_one_or_none()
+            if matched_tj_id:
+                chosen_job_id = str(matched_tj_id)
+
     if not chosen_job_id:
         chosen_job_id = await find_best_matching_job_id(cand_skills, db, tenant_id=tenant_id)
 
@@ -117,6 +139,37 @@ async def match_and_analyze_resume(
     proficiencies_data = {
         s.skill_name: s.self_proficiency for s in resume.skills
     }
+
+    if not cand_prof:
+        stmt_prof = select(CandidateProfile).where(CandidateProfile.user_id == user_id)
+        res_prof = await db.execute(stmt_prof)
+        cand_prof = res_prof.scalar_one_or_none()
+
+    if cand_prof and cand_prof.user_confirmed_skills:
+        from app.ml.scoring import _normalize_cid
+        for cs in cand_prof.user_confirmed_skills:
+            s_name = cs.get("skill_name")
+            if not s_name:
+                continue
+            p_val = cs.get("proficiency", 0.7)
+            p_val_scaled = float(p_val * 100.0 if p_val <= 1.0 else p_val)
+            if s_name not in proficiencies_data:
+                proficiencies_data[s_name] = p_val_scaled
+            existing = any(es["skill_name"].lower() == s_name.lower() for es in extracted_skills_data)
+            if not existing:
+                extracted_skills_data.append({
+                    "skill_name": s_name,
+                    "canonical_id": cs.get("canonical_skill_id") or _normalize_cid(s_name),
+                    "section": "user_confirmed",
+                    "sentence_text": None,
+                    "span_start": 0,
+                    "span_end": 0,
+                    "extraction_method": "user_confirmed",
+                    "confidence": 0.5,
+                    "explicit": False,
+                    "review_status": "confirmed",
+                    "self_proficiency": p_val_scaled,
+                })
 
     job_requirements_data = [
         {

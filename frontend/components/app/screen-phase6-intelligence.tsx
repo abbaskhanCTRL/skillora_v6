@@ -173,7 +173,7 @@ export function EvidenceIntelligenceScreen() {
                         </strong>
                         <span className="chip active">{c.resolution_status}</span>
                       </div>
-                      <p style={{ fontSize: "0.88rem", opacity: 0.85, margin: 0 }}>{c.details}</p>
+                      <p className="text-secondary opacity-85 m-0">{c.details}</p>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginTop: "0.25rem" }}>
                         {(["kept_both", "needs_update", "dismissed"] as const).map((st) => (
                           <button
@@ -207,7 +207,7 @@ export function EvidenceIntelligenceScreen() {
                       style={{ padding: "0.7rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.09)" }}
                     >
                       <strong>{p.skill_name}</strong>
-                      <div style={{ fontSize: "0.82rem", opacity: 0.85, marginTop: "0.25rem" }}>
+                      <div className="text-caption opacity-85 mt-1">
                         {p.events_count} events ·{" "}
                         {p.current_proficiency != null ? `${Math.round(p.current_proficiency)}%` : "unscored"}
                         {p.delta != null ? ` (${p.delta >= 0 ? "+" : ""}${Math.round(p.delta)}%)` : ""}
@@ -386,7 +386,7 @@ export function CareerStrategyScreen() {
                         {Math.round(pw.comparison_metrics?.skill_overlap_pct ?? 0)}% overlap
                       </span>
                     </div>
-                    <p style={{ fontSize: "0.85rem", opacity: 0.82, margin: 0 }}>{pw.explanation}</p>
+                    <p className="text-secondary opacity-80 m-0">{pw.explanation}</p>
                     <small style={{ opacity: 0.78 }}>
                       Matched: {(pw.transferable_skills ?? []).join(", ") || "None"} · Gaps:{" "}
                       {(pw.required_additional_skills ?? []).join(", ") || "None"}

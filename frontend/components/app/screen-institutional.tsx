@@ -1547,7 +1547,7 @@ function CohortHeatmapTab({ org }: { org: Organization }) {
                 {heatmap.skills.slice(0, 8).map((s) => (
                   <th key={s.canonical_skill_id} className="p-3 text-center">
                     <div className="font-semibold text-white">{s.skill_name}</div>
-                    <div className="text-[9px] text-slate-400 font-mono">{s.category}</div>
+                    <div className="text-caption text-slate-400 font-mono">{s.category}</div>
                   </th>
                 ))}
               </tr>
@@ -1684,7 +1684,7 @@ function AdvisorTab({ org }: { org: Organization }) {
                     <div className="text-[11px] text-slate-400">{s.student_email}</div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {s.consented_scopes?.map((sc: string) => (
-                        <span key={sc} className="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 text-indigo-300 font-mono">
+                        <span key={sc} className="px-1.5 py-0.5 rounded text-caption bg-slate-800 text-indigo-300 font-mono">
                           {sc}
                         </span>
                       ))}

@@ -50,12 +50,6 @@ export default function RootLayout({
       className={`${bebas.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
-          rel="stylesheet"
-        />
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
@@ -64,7 +58,7 @@ export default function RootLayout({
           referrerPolicy="no-referrer"
         />
       </head>
-      <body className="bg-[#0A0A0C] text-[#E5E1E4] min-h-screen antialiased selection:bg-[#00DFC1]/30 selection:text-white">
+      <body className="bg-[#0A0A0C] text-[#E5E1E4] font-sans min-h-screen antialiased selection:bg-[#00DFC1]/30 selection:text-white">
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

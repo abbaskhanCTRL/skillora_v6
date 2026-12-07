@@ -1,6 +1,7 @@
 import re
 import os
 import shutil
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from app.ml.taxonomy import compile_skill_pattern, taxonomy_service
 
@@ -285,6 +286,7 @@ def estimate_candidate_years(
 ) -> Optional[float]:
     """
     Deterministically extracts total years of experience from resume date spans or explicit statements.
+    Merges overlapping intervals to prevent double-counting and properly resolves 'Present/Current'.
     Returns None when no verifiable duration evidence is present (never fabricates 2.0 years).
     """
     if not raw_text or not raw_text.strip():
@@ -293,18 +295,49 @@ def estimate_candidate_years(
         sections = split_resume_sections(raw_text)
 
     exp_text = sections.get("experience", "") or raw_text
+    current_year = datetime.now(timezone.utc).year
+
+    # 1. Explicit statement (e.g. "5 years of experience")
     explicit_match = re.search(r"\b(\d{1,2})\+?\s+years?\s+(?:of\s+)?experience\b", exp_text, re.I)
     if explicit_match:
         val = float(explicit_match.group(1))
         if 0.0 <= val <= 45.0:
             return val
 
+    # 2. Extract explicit date intervals (e.g. "2018 - 2022", "2021 to Present")
+    range_pattern = re.compile(
+        r"\b(19\d\d|20\d\d)\s*(?:[-–—]|to)\s*(19\d\d|20\d\d|present|current|now)\b",
+        re.I,
+    )
+    intervals: List[Tuple[int, int]] = []
+    for match in range_pattern.finditer(exp_text):
+        start_yr = int(match.group(1))
+        end_str = match.group(2).lower()
+        end_yr = current_year if end_str in ("present", "current", "now") else int(end_str)
+        if 1960 <= start_yr <= current_year and start_yr <= end_yr <= current_year + 1:
+            intervals.append((start_yr, end_yr))
+
+    if intervals:
+        # Merge overlapping intervals to prevent double-counting of simultaneous roles
+        intervals.sort(key=lambda x: x[0])
+        merged = [intervals[0]]
+        for start, end in intervals[1:]:
+            prev_start, prev_end = merged[-1]
+            if start <= prev_end:
+                merged[-1] = (prev_start, max(prev_end, end))
+            else:
+                merged.append((start, end))
+        total_span = sum(end - start for start, end in merged)
+        return min(45.0, max(0.5, float(total_span)))
+
+    # 3. Fallback: span between min and max year mentioned
     year_matches = re.findall(r"\b(20\d\d|19\d\d)\b", exp_text)
     if len(year_matches) >= 2:
-        yrs = [int(y) for y in year_matches]
-        span = max(yrs) - min(yrs)
-        if span >= 0:
-            return min(40.0, float(span))
+        yrs = [int(y) for y in year_matches if 1960 <= int(y) <= current_year + 1]
+        if len(yrs) >= 2:
+            span = max(yrs) - min(yrs)
+            if span >= 0:
+                return min(40.0, float(span))
 
     return None
 

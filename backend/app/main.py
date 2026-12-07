@@ -17,7 +17,7 @@ from app.agents.orchestrator import orchestrator
 from app.api.v1.auth import router as auth_router
 from app.api.v1.resumes import router as resumes_router
 from app.api.v1.jobs import router as jobs_router
-from app.api.v1.analyses import router as analyses_router
+from app.api.v1.analyses import router as analyses_router, scenarios_router
 from app.api.v1.agents import router as agents_router, consume_ws_ticket
 from app.api.v1.chat import router as chat_router
 from app.api.v1.reports import router as reports_router
@@ -107,6 +107,7 @@ app.include_router(auth_router, prefix=api_prefix)
 app.include_router(resumes_router, prefix=api_prefix)
 app.include_router(jobs_router, prefix=api_prefix)
 app.include_router(analyses_router, prefix=api_prefix)
+app.include_router(scenarios_router, prefix=api_prefix)
 app.include_router(agents_router, prefix=api_prefix)
 app.include_router(chat_router, prefix=api_prefix)
 app.include_router(reports_router, prefix=api_prefix)
